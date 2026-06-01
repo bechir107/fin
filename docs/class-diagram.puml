@@ -1,0 +1,163 @@
+@startuml NutriCare - Diagramme de classes
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+hide circle
+
+' ===================== ENTITES =====================
+
+class User {
+  +id : int <<PK>>
+  --
+  nom : string
+  prenom : string
+  ddn : date
+  email : string <<unique>>
+  password : string
+  telephone : string
+  status : {temporaire, actif}
+  oauth_provider : string
+  oauth_id : string
+  archived_at : datetime
+  --
+  +to_dict()
+}
+
+class Patient {
+  +id_patient : int <<PK>>
+  id_user : int <<FK>>
+  --
+  sexe : {M, F}
+  adresse : string
+  taille : decimal(4,2)
+  poids_initial : decimal(5,2)
+  allergie : string
+  maladie_chronique : string
+  objectif : string
+  ddc : date
+  statut : {active, archived}
+  --
+  +profile_complete : bool <<derived>>
+  +imc : float <<derived>>
+  +to_dict()
+}
+
+class Nutritionniste {
+  +id_nutritionniste : int <<PK>>
+  id_user : int <<FK>>
+}
+
+class RendezVous {
+  +id_rendez_vous : int <<PK>>
+  id_patient : int <<FK>>
+  id_nutritionniste : int <<FK>>
+  --
+  date_rendez_vous : date
+  heure : time
+  statut : {en_attente, confirme, annule}
+  --
+  +to_dict()
+}
+
+class Disponibilite {
+  +id_disponibilite : int <<PK>>
+  id_nutritionniste : int <<FK>>
+  --
+  jour : string
+  date : date
+  heure_debut : time
+  heure_fin : time
+  statut : {disponible, indisponible}
+  --
+  +to_dict()
+}
+
+class Consultation {
+  +id_consultation : int <<PK>>
+  id_rendez_vous : int <<FK>>
+  --
+  date_consultation : date
+  poids : decimal(5,2)
+  imc : decimal(4,1)
+  glycemie : string
+  tension_arterielle : string
+  diagnostic : text
+  remarque : text
+  --
+  +to_dict()
+}
+
+class Avis {
+  +id_avis : int <<PK>>
+  id_patient : int <<FK>>
+  --
+  note : int (1..5)
+  commentaire : text
+  affiche : bool
+  created_at : datetime
+  --
+  +to_dict()
+}
+
+class MealPlanTemplate {
+  +id : int <<PK>>
+  --
+  nom : string
+  objectif : string
+  description : text
+  kcal_total : int
+  contenu : json
+  created_at : datetime
+  --
+  +to_dict()
+}
+
+class PatientMealPlan {
+  +id : int <<PK>>
+  id_patient : int <<FK>>
+  id_template : int <<FK>>
+  --
+  nom : string
+  date_debut : date
+  date_fin : date
+  contenu : json
+  notes : text
+  created_at : datetime
+  --
+  +to_dict()
+}
+
+class Notification {
+  +id : int <<PK>>
+  id_user : int <<FK>>
+  --
+  titre : string
+  message : text
+  type : {info, success, warning, danger}
+  lien : string
+  lu : bool
+  created_at : datetime
+  --
+  +to_dict()
+}
+
+' ===================== ASSOCIATIONS =====================
+
+User "1" -- "0..1" Patient        : compte >
+User "1" -- "0..1" Nutritionniste : compte >
+User "1" -- "0..*" Notification   : destinataire >
+
+Patient "1" -- "0..*" RendezVous       : prend >
+Nutritionniste "1" -- "0..*" RendezVous : gère >
+
+Nutritionniste "1" -- "0..*" Disponibilite : définit >
+
+RendezVous "1" -- "0..*" Consultation : génère >
+
+Patient "1" -- "0..*" Avis            : rédige >
+Patient "1" -- "0..*" PatientMealPlan : suit >
+
+MealPlanTemplate "1" -- "0..*" PatientMealPlan : modèle de >
+
+@enduml

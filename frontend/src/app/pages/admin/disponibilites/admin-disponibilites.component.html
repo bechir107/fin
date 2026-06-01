@@ -1,0 +1,79 @@
+<div class="shell">
+  <app-admin-sidebar active="disponibilites"></app-admin-sidebar>
+
+  <main class="shell-main">
+    <app-topbar userName="Dr. Sarra Benali" initials="SB" userRole="Nutritionniste"></app-topbar>
+
+    <div class="admin-page">
+    <header class="page-hd">
+      <h1>Disponibilités</h1>
+      <button class="btn-primary" (click)="openCreate()">+ Nouveau créneau</button>
+    </header>
+
+    <div *ngIf="error" class="alert error">{{ error }}</div>
+    <div *ngIf="loading" class="empty">Chargement…</div>
+
+    <div *ngIf="!loading" class="week-grid">
+      <div *ngFor="let jour of joursOrder" class="day-col">
+        <div class="day-hd">{{ jour }}</div>
+        <div *ngIf="byJour(jour).length === 0" class="no-slot">Aucun créneau</div>
+        <div *ngFor="let d of byJour(jour)" class="slot" [class.busy]="d.statut === 'indisponible'">
+          <div class="slot-time">{{ d.heure_debut }} → {{ d.heure_fin }}</div>
+          <div class="slot-actions">
+            <button class="btn-mini" (click)="openEdit(d)">✎</button>
+            <button class="btn-mini danger" (click)="remove(d)">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div *ngIf="modalOpen" class="modal-overlay" (click)="close()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <header class="modal-hd">
+        <div>
+          <h2>{{ editing ? 'Modifier le créneau' : 'Nouveau créneau' }}</h2>
+          <div class="muted">{{ editing ? 'Mettez à jour ce créneau de disponibilité.' : 'Ajoutez un créneau à votre planning.' }}</div>
+        </div>
+        <button class="modal-close" type="button" (click)="close()" aria-label="Fermer">×</button>
+      </header>
+
+      <form class="modal-body" (ngSubmit)="save()" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label class="lbl">Jour</label>
+            <select class="input" name="jour" [(ngModel)]="form.jour">
+              <option *ngFor="let j of joursOrder" [value]="j">{{ j }}</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl">Statut</label>
+            <select class="input" name="statut" [(ngModel)]="form.statut">
+              <option value="disponible">Disponible</option>
+              <option value="indisponible">Indisponible</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl">Heure de début</label>
+            <input class="input" type="time" name="heure_debut" [(ngModel)]="form.heure_debut" />
+          </div>
+          <div class="field">
+            <label class="lbl">Heure de fin</label>
+            <input class="input" type="time" name="heure_fin" [(ngModel)]="form.heure_fin" />
+          </div>
+          <div class="field full">
+            <label class="lbl">Date spécifique (optionnel)</label>
+            <input class="input" type="date" name="date" [(ngModel)]="form.date" />
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button class="btn-secondary" type="button" (click)="close()">Annuler</button>
+          <button class="btn-add" type="submit">{{ editing ? 'Enregistrer' : 'Ajouter le créneau' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

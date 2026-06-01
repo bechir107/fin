@@ -1,0 +1,201 @@
+<div class="shell">
+  <app-sidebar active="records"></app-sidebar>
+
+  <main class="shell-main">
+    <app-topbar></app-topbar>
+
+    <div class="page">
+      <div class="crumbs">
+        <span class="muted">Mon dossier</span>
+        <span class="sep">›</span>
+        <span>{{ patientName }}</span>
+      </div>
+
+      <div class="body-grid">
+        <!-- LEFT: Patient info + appointments -->
+        <div class="card">
+          <div class="pp">
+            <div class="pp-photo">{{ patientInitials }}</div>
+            <div class="pp-info">
+              <div class="pp-name">{{ patientName }}</div>
+              <div class="pp-sub">{{ info.email }}</div>
+            </div>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-cell">
+              <div class="info-lbl">Date de naissance</div>
+              <div class="info-val">{{ info.ddn || '—' }}</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-lbl">Téléphone</div>
+              <div class="info-val">{{ info.telephone || '—' }}</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-lbl">Sexe</div>
+              <div class="info-val">{{ info.sexe || '—' }}</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-lbl">Adresse</div>
+              <div class="info-val">{{ info.adresse || '—' }}</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-lbl">Objectif</div>
+              <div class="info-val">{{ info.objectif || '—' }}</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-lbl">Allergies</div>
+              <div class="info-val">{{ info.allergie || '—' }}</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-lbl">Maladie chronique</div>
+              <div class="info-val">{{ info.maladie_chronique || '—' }}</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-lbl">Suivi depuis</div>
+              <div class="info-val">{{ info.ddc || '—' }}</div>
+            </div>
+          </div>
+
+          <!-- Tabs + RDV list -->
+          <div class="tabs-row">
+            <div class="tabs">
+              <button [class.active]="activeTab === 'next'" (click)="activeTab = 'next'">
+                À venir
+                <span *ngIf="upcomingAppts.length > 0" class="tab-count">{{ upcomingAppts.length }}</span>
+              </button>
+              <button [class.active]="activeTab === 'past'" (click)="activeTab = 'past'">
+                Passés
+                <span *ngIf="pastAppts.length > 0" class="tab-count muted">{{ pastAppts.length }}</span>
+              </button>
+              <button [class.active]="activeTab === 'canceled'" (click)="activeTab = 'canceled'">Annulés</button>
+            </div>
+            <a routerLink="/appointment" class="add-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Nouveau RDV
+            </a>
+          </div>
+
+          <div class="appt-list">
+            <!-- Loading -->
+            <div *ngIf="loadingAppts" class="empty">Chargement…</div>
+
+            <!-- Appointment rows -->
+            <ng-container *ngIf="!loadingAppts">
+              <div *ngFor="let a of filteredAppts; let i = index" class="appt">
+                <div class="appt-num" [class.next]="activeTab === 'next'">{{ i + 1 }}</div>
+                <div>
+                  <span class="appt-col-lbl">Date</span>
+                  <div class="appt-col-val">{{ formatDate(a.date) }}</div>
+                  <div class="appt-col-sub">{{ a.heure }}</div>
+                </div>
+                <div class="hide-md">
+                  <span class="appt-col-lbl">Créneau</span>
+                  <div class="appt-col-val">{{ a.heure }}</div>
+                  <div class="appt-col-sub">30 min</div>
+                </div>
+                <div class="appt-prac">
+                  <div class="appt-prac-photo">{{ nutInitials(a.nutritionniste) }}</div>
+                  <div>
+                    <span class="appt-col-lbl">Praticien</span>
+                    <div class="appt-col-val">{{ a.nutritionniste || 'Nutritionniste' }}</div>
+                  </div>
+                </div>
+                <div class="appt-end">
+                  <span class="badge"
+                        [class.ok]="a.statut === 'confirme'"
+                        [class.info]="a.statut === 'en_attente'"
+                        [class.warn]="a.statut === 'annule'">
+                    <span class="dot"></span>{{ statutLabel(a.statut) }}
+                  </span>
+                  <button
+                    *ngIf="activeTab === 'next' && a.statut !== 'annule'"
+                    type="button"
+                    class="btn ghost btn-cancel-appt"
+                    [disabled]="cancellingId === a.id"
+                    (click)="cancelAppt(a)"
+                  >
+                    {{ cancellingId === a.id ? 'Annulation…' : 'Annuler' }}
+                  </button>
+                </div>
+              </div>
+              <div *ngIf="cancelError" class="empty" style="color: var(--danger);">{{ cancelError }}</div>
+              <div *ngIf="filteredAppts.length === 0" class="empty">Aucun rendez-vous à afficher.</div>
+            </ng-container>
+          </div>
+        </div>
+
+        <!-- RIGHT: Suivi preview + quick stats -->
+        <div class="aside">
+
+          <!-- Suivi nutritionnel card -->
+          <div class="card suivi-preview-card">
+            <div class="card-hd">
+              <h3>Suivi nutritionnel</h3>
+              <a routerLink="/suivi" class="see-all">Voir tout →</a>
+            </div>
+
+            <!-- Stats row (3 boxes) -->
+            <div *ngIf="!loadingConsultations && consultations.length > 0" class="suivi-stats">
+              <div class="suivi-stat">
+                <div class="suivi-stat-lbl">Poids</div>
+                <div class="suivi-stat-val">{{ latestConsultation?.poids ?? '—' }} <span>kg</span></div>
+                <div class="suivi-stat-delta" [class.down]="delta('poids').dir === 'down'" [class.up]="delta('poids').dir === 'up'">
+                  {{ delta('poids').val }} kg
+                </div>
+              </div>
+              <div class="suivi-stat">
+                <div class="suivi-stat-lbl">IMC</div>
+                <div class="suivi-stat-val">{{ displayImc }}</div>
+                <div class="suivi-stat-delta" [class.down]="delta('imc').dir === 'down'" [class.up]="delta('imc').dir === 'up'">
+                  {{ delta('imc').val }}
+                </div>
+              </div>
+              <div class="suivi-stat">
+                <div class="suivi-stat-lbl">Glycémie</div>
+                <div class="suivi-stat-val">{{ latestConsultation?.glycemie ?? '—' }} <span>g/L</span></div>
+                <div class="suivi-stat-delta" [class.down]="delta('glycemie').dir === 'down'" [class.up]="delta('glycemie').dir === 'up'">
+                  {{ delta('glycemie').val }} g/L
+                </div>
+              </div>
+            </div>
+
+            <!-- Mini Chart.js weight sparkline -->
+            <div *ngIf="!loadingConsultations && consultations.length > 0" class="mini-chart-wrap">
+              <canvas #miniChart></canvas>
+            </div>
+
+            <!-- Last 3 consultations -->
+            <div class="rec-list" *ngIf="!loadingConsultations">
+              <div *ngFor="let r of records" class="rec">
+                <div class="rec-date"><span class="d">{{ r.d }}</span><span class="m">{{ r.m }}</span></div>
+                <div class="rec-main">
+                  <div class="rec-cell">
+                    <div class="lbl">Poids</div>
+                    <div class="val">{{ r.weight }}</div>
+                    <div class="delta" [class.down]="r.weightDir === 'down'" [class.up]="r.weightDir === 'up'">{{ r.weightDelta }}</div>
+                  </div>
+                  <div class="rec-cell">
+                    <div class="lbl">IMC</div>
+                    <div class="val">{{ r.imc }}</div>
+                    <div class="delta" [class.down]="r.imcDir === 'down'" [class.up]="r.imcDir === 'up'">{{ r.imcDelta }}</div>
+                  </div>
+                  <div class="rec-cell">
+                    <div class="lbl">Glycémie</div>
+                    <div class="val">{{ r.gly }}</div>
+                    <div class="delta" [class.down]="r.glyDir === 'down'" [class.up]="r.glyDir === 'up'">{{ r.glyDelta }}</div>
+                  </div>
+                </div>
+              </div>
+              <div *ngIf="records.length === 0 && !loadingConsultations" class="empty">Aucune consultation enregistrée.</div>
+              <div *ngIf="loadingConsultations" class="empty">Chargement…</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<app-chatbot></app-chatbot>

@@ -1,0 +1,116 @@
+@startuml NutriCare - Diagramme de cas d'utilisation
+!pragma layout smetana
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+
+' ===================== ACTEURS =====================
+actor "Visiteur"        as Visiteur
+actor "Patient"         as Patient
+actor "Nutritionniste"  as Nutri
+
+actor "Google OAuth"    as Google
+actor "OpenAI (IA)"     as OpenAI
+actor "Service Email"   as Email
+
+' Héritage : un patient/nutritionniste est aussi un utilisateur connecté
+Patient --|> Visiteur
+
+rectangle "NutriCare" {
+
+  ' ---------- Authentification ----------
+  package "Authentification" {
+    usecase "S'inscrire"                     as UC_Register
+    usecase "Se connecter"                   as UC_Login
+    usecase "Se connecter via Google"        as UC_OAuth
+    usecase "Mot de passe oublié"            as UC_Forgot
+    usecase "Réinitialiser le mot de passe"  as UC_Reset
+    usecase "Compléter le profil"            as UC_Complete
+    usecase "Modifier le mot de passe"       as UC_ChangePwd
+  }
+
+  ' ---------- Patient ----------
+  package "Espace Patient" {
+    usecase "Consulter la page d'accueil"    as UC_Landing
+    usecase "Voir les avis publics"          as UC_PublicAvis
+    usecase "Gérer son profil"               as UC_Profile
+    usecase "Voir le tableau de bord"        as UC_Dashboard
+    usecase "Prendre un rendez-vous"         as UC_Book
+    usecase "Consulter les créneaux dispo."  as UC_Slots
+    usecase "Annuler un rendez-vous"         as UC_Cancel
+    usecase "Voir ses rendez-vous"           as UC_MyRdv
+    usecase "Voir ses consultations"         as UC_MyConsult
+    usecase "Voir ses plans alimentaires"    as UC_MyPlans
+    usecase "Suivre son évolution"           as UC_Suivi
+    usecase "Déposer un avis"                as UC_Avis
+    usecase "Gérer ses notifications"        as UC_Notif
+    usecase "Discuter avec le chatbot"       as UC_Chatbot
+  }
+
+  ' ---------- Nutritionniste / Back-office ----------
+  package "Back-office Nutritionniste" {
+    usecase "Voir les statistiques"          as UC_Stats
+    usecase "Gérer les patients"             as UC_MgPatients
+    usecase "Archiver / restaurer patient"   as UC_Archive
+    usecase "Gérer les rendez-vous"          as UC_MgRdv
+    usecase "Gérer les consultations"        as UC_MgConsult
+    usecase "Gérer les disponibilités"       as UC_MgDispo
+    usecase "Gérer les modèles de plans"     as UC_MgTemplates
+    usecase "Assigner un plan à un patient"  as UC_Assign
+    usecase "Générer un plan par IA"         as UC_GenAI
+    usecase "Modérer les avis"               as UC_ModAvis
+  }
+}
+
+' ===================== RELATIONS =====================
+
+' --- Visiteur ---
+Visiteur --> UC_Landing
+Visiteur --> UC_PublicAvis
+Visiteur --> UC_Register
+Visiteur --> UC_Login
+Visiteur --> UC_OAuth
+Visiteur --> UC_Forgot
+Visiteur --> UC_Reset
+
+' --- Patient ---
+Patient --> UC_Complete
+Patient --> UC_ChangePwd
+Patient --> UC_Profile
+Patient --> UC_Dashboard
+Patient --> UC_Book
+Patient --> UC_Cancel
+Patient --> UC_MyRdv
+Patient --> UC_MyConsult
+Patient --> UC_MyPlans
+Patient --> UC_Suivi
+Patient --> UC_Avis
+Patient --> UC_Notif
+Patient --> UC_Chatbot
+
+' --- Nutritionniste ---
+Nutri --> UC_Stats
+Nutri --> UC_MgPatients
+Nutri --> UC_MgRdv
+Nutri --> UC_MgConsult
+Nutri --> UC_MgDispo
+Nutri --> UC_MgTemplates
+Nutri --> UC_Assign
+Nutri --> UC_GenAI
+Nutri --> UC_ModAvis
+
+' --- include / extend ---
+UC_Book   ..> UC_Slots      : <<include>>
+UC_MgPatients ..> UC_Archive : <<extend>>
+UC_Assign ..> UC_MgTemplates : <<include>>
+
+' --- Systèmes externes ---
+UC_OAuth    --> Google
+UC_Chatbot  --> OpenAI
+UC_GenAI    --> OpenAI
+UC_Register --> Email
+UC_Forgot   --> Email
+UC_Book     --> Email
+
+@enduml

@@ -1,0 +1,62 @@
+<div class="shell">
+  <app-admin-sidebar active="avis"></app-admin-sidebar>
+
+  <main class="shell-main">
+    <app-topbar userName="Dr. Sarra Benali" initials="SB" userRole="Nutritionniste"></app-topbar>
+
+    <div class="admin-page">
+      <header class="page-hd">
+        <div>
+          <h1>Avis des patients</h1>
+          <div class="muted">Choisissez les avis à afficher publiquement sur la page d'accueil.</div>
+        </div>
+      </header>
+
+      <div *ngIf="error" class="alert error">{{ error }}</div>
+
+      <!-- Stats -->
+      <section class="stats-grid" *ngIf="!loading && avis.length > 0">
+        <div class="stat-card">
+          <div class="stat-lbl">Total avis</div>
+          <div class="stat-val">{{ avis.length }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Note moyenne</div>
+          <div class="stat-val">{{ average }} / 5</div>
+        </div>
+        <div class="stat-card ok">
+          <div class="stat-lbl">Affichés</div>
+          <div class="stat-val">{{ displayedCount }}</div>
+        </div>
+      </section>
+
+      <div *ngIf="loading" class="empty">Chargement…</div>
+      <div *ngIf="!loading && avis.length === 0" class="empty">Aucun avis pour le moment.</div>
+
+      <section class="card" *ngIf="!loading && avis.length > 0">
+        <ul class="avis-list">
+          <li *ngFor="let a of avis" class="avis-row" [class.published]="a.affiche">
+            <div class="avis-main">
+              <div class="avis-top">
+                <span class="avis-name">{{ patientName(a) }}</span>
+                <span class="avis-stars" aria-hidden="true">
+                  <svg *ngFor="let s of stars" viewBox="0 0 24 24" [class.on]="a.note >= s"
+                       fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </span>
+              </div>
+              <p class="avis-comment" *ngIf="a.commentaire">{{ a.commentaire }}</p>
+              <p class="avis-comment muted" *ngIf="!a.commentaire">(Pas de commentaire)</p>
+              <div class="avis-date">{{ a.created_at | date:'longDate' }}</div>
+            </div>
+            <div class="avis-action">
+              <span class="badge" [class.ok]="a.affiche">{{ a.affiche ? 'Affiché' : 'Masqué' }}</span>
+              <button class="btn-secondary" type="button" (click)="toggle(a)">
+                {{ a.affiche ? 'Retirer du site' : 'Afficher sur le site' }}
+              </button>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</div>

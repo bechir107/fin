@@ -1,0 +1,27 @@
+# Angular
+frontend/node_modules
+frontend/dist
+frontend/.angular
+
+# Flask / Python
+backend/venv
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment
+.env
+
+# MacOS
+.DS_Store
+
+# VSCode
+.vscode
+
+# Logs
+*.log
+
+.claude
+backend/diet_with_meals.csv

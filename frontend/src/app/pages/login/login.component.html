@@ -1,0 +1,231 @@
+<div class="auth-shell">
+  <!-- Left: visual panel -->
+  <aside class="auth-aside">
+    <a routerLink="/" class="auth-brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
+      </div>
+      <div class="brand-name">Nutri<span>Net</span></div>
+    </a>
+
+    <div class="auth-aside-inner">
+      <div class="auth-eyebrow"><span class="dot"></span>Espace patient sécurisé</div>
+      <h2>Reprenez la main sur votre suivi nutritionnel.</h2>
+      <p>Consultez votre plan alimentaire, vos rendez-vous et vos documents médicaux depuis un espace personnel chiffré.</p>
+
+      <div class="auth-card-preview">
+        <div class="auth-card-hd">
+          <div class="auth-card-img">SB</div>
+          <div>
+            <div class="auth-card-name">Dr. Sarah Benali</div>
+            <div class="auth-card-meta">Nutritionniste · DE</div>
+          </div>
+          <span class="auth-card-status"><span class="status-dot"></span>En ligne</span>
+        </div>
+
+        <div class="auth-card-lbl">Spécialités proposées</div>
+        <ul class="auth-card-specs">
+          <li>
+            <span class="spec-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0z"/><path d="M12 8v4l3 2"/></svg>
+            </span>
+            Perte de poids durable
+          </li>
+          <li>
+            <span class="spec-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </span>
+            Nutrition sportive
+          </li>
+          <li>
+            <span class="spec-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a6 6 0 0 0 12 0V3"/><line x1="4" y1="21" x2="20" y2="21"/><path d="M12 15v6"/></svg>
+            </span>
+            Rééquilibrage alimentaire
+          </li>
+          <li>
+            <span class="spec-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>
+            </span>
+            Diabète & maladies chroniques
+          </li>
+          <li>
+            <span class="spec-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            </span>
+            Troubles alimentaires
+          </li>
+        </ul>
+      </div>
+
+      <ul class="auth-perks">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+          Données chiffrées sur hébergeur agréé HDS
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+          Rappels SMS automatiques avant chaque RDV
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+          Téléconsultation sécurisée en navigateur
+        </li>
+      </ul>
+    </div>
+
+    <div class="auth-aside-foot">© 2026 Cabinet Dr. Sarah Benali</div>
+  </aside>
+
+  <!-- Right: form -->
+  <main class="auth-main">
+    <div class="auth-top">
+      <a routerLink="/" class="auth-home-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Retour à l'accueil
+      </a>
+      <span class="muted">Pas encore de compte ?</span>
+      <a routerLink="/register" class="btn ghost">Créer un compte</a>
+    </div>
+
+    <div class="auth-form-wrap">
+      <div class="auth-form">
+        <div class="auth-eyebrow indigo"><span class="dot"></span>Connexion</div>
+        <h1>Bon retour parmi nous.</h1>
+        <p class="auth-sub">Connectez-vous pour accéder à votre dossier patient, vos rendez-vous et votre plan alimentaire.</p>
+
+        <form (ngSubmit)="submit()" novalidate>
+          <div class="field auth-field">
+            <label class="lbl">Adresse e-mail</label>
+            <input class="input" type="email" name="email" [(ngModel)]="email" placeholder="vous@exemple.com" autocomplete="email" />
+          </div>
+
+          <div class="field auth-field">
+            <div class="lbl-row">
+              <label class="lbl">Mot de passe</label>
+              <a routerLink="/forgot-password" class="auth-link">Mot de passe oublié ?</a>
+            </div>
+            <div class="pwd-wrap">
+              <input class="input pwd-input" [type]="showPassword ? 'text' : 'password'" name="password" [(ngModel)]="password" placeholder="••••••••" autocomplete="current-password" />
+              <button type="button" class="pwd-toggle" (click)="togglePassword()" [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+                <svg *ngIf="!showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg *ngIf="showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" [(ngModel)]="remember" name="remember" />
+            <span>Se souvenir de moi sur cet appareil</span>
+          </label>
+
+          <div *ngIf="error" class="auth-error">{{ error }}</div>
+
+          <button class="btn lg auth-submit" type="submit" [disabled]="loading">
+            <span *ngIf="!loading">Se connecter</span>
+            <span *ngIf="loading">Connexion…</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+
+          <div class="auth-sep"><span>ou</span></div>
+
+          <div class="auth-providers">
+            <button type="button" class="btn ghost provider" (click)="loginWithGoogle()">
+              <svg viewBox="0 0 24 24" width="16" height="16"><path fill="#EA4335" d="M12 5c1.6 0 3 .55 4.1 1.6l3-3A10 10 0 0 0 2.4 8.4l3.5 2.7C6.7 8.1 9.1 5 12 5z"/><path fill="#4285F4" d="M22 12.2c0-.8 0-1.5-.2-2.2H12v4.3h5.6c-.3 1.3-1 2.4-2 3.2l3.4 2.6c2-1.9 3-4.6 3-7.9z"/><path fill="#FBBC05" d="M5.9 14.3a6 6 0 0 1 0-4.6L2.4 7A10 10 0 0 0 2.4 17l3.5-2.7z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.4-2.6c-1 .6-2.1 1-3.2 1-3 0-5.4-1.9-6.3-4.7L2.4 17A10 10 0 0 0 12 22z"/></svg>
+              Continuer avec Google
+            </button>
+          </div>
+
+          <p class="auth-tos">
+            En continuant, vous acceptez nos <a class="auth-link" (click)="openPolicy('terms'); $event.preventDefault(); $event.stopPropagation()">conditions d'utilisation</a> et notre <a class="auth-link" (click)="openPolicy('privacy'); $event.preventDefault(); $event.stopPropagation()">politique de confidentialité</a>.
+          </p>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Policy modal -->
+  <div *ngIf="policyOpen" class="policy-overlay" (click)="closePolicy()">
+    <div class="policy-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <header class="policy-head">
+        <h2>{{ policyOpen === 'privacy' ? 'Politique de confidentialité' : "Conditions d'utilisation" }}</h2>
+        <button type="button" class="policy-close" (click)="closePolicy()" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </header>
+
+      <div class="policy-body">
+        <ng-container *ngIf="policyOpen === 'privacy'">
+          <p class="policy-meta">Dernière mise à jour : 24 mai 2026</p>
+          <p>NutriNet respecte votre vie privée. Cette politique décrit les données que nous collectons, leur utilisation et vos droits.</p>
+
+          <h3>1. Données collectées</h3>
+          <ul>
+            <li><strong>Identification :</strong> nom, prénom, date de naissance, e-mail, téléphone.</li>
+            <li><strong>Données de santé :</strong> sexe, poids, taille, allergies, maladies chroniques, objectifs nutritionnels.</li>
+            <li><strong>Activité :</strong> rendez-vous, consultations, échanges avec le chatbot et la nutritionniste.</li>
+          </ul>
+
+          <h3>2. Finalités du traitement</h3>
+          <ul>
+            <li>Gérer votre dossier patient et votre suivi nutritionnel.</li>
+            <li>Permettre la prise de rendez-vous et la téléconsultation.</li>
+            <li>Améliorer la qualité du service (statistiques anonymisées).</li>
+          </ul>
+
+          <h3>3. Hébergement et sécurité</h3>
+          <p>Vos données sont chiffrées en transit (TLS) et au repos. L'hébergement est réalisé chez un prestataire agréé HDS (Hébergement de Données de Santé). Les mots de passe sont stockés sous forme de hash bcrypt.</p>
+
+          <h3>4. Partage des données</h3>
+          <p>Aucune donnée n'est vendue ni partagée à des tiers à des fins commerciales. Seule la nutritionniste en charge de votre suivi accède à votre dossier médical.</p>
+
+          <h3>5. Vos droits</h3>
+          <p>Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement, de portabilité et d'opposition. Pour exercer ces droits, contactez-nous à <a class="auth-link">dpo&#64;nutrinet.tn</a>.</p>
+
+          <h3>6. Durée de conservation</h3>
+          <p>Vos données sont conservées pendant la durée du suivi médical, puis archivées selon les obligations légales applicables aux dossiers de santé.</p>
+
+          <h3>7. Cookies</h3>
+          <p>Nous utilisons uniquement les cookies strictement nécessaires au fonctionnement de la plateforme (session, authentification). Aucun cookie publicitaire n'est déposé.</p>
+        </ng-container>
+
+        <ng-container *ngIf="policyOpen === 'terms'">
+          <p class="policy-meta">Dernière mise à jour : 24 mai 2026</p>
+          <p>Les présentes conditions régissent l'utilisation de la plateforme NutriNet. En vous connectant, vous acceptez sans réserve l'ensemble de ces conditions.</p>
+
+          <h3>1. Objet du service</h3>
+          <p>NutriNet est une plateforme d'accompagnement nutritionnel permettant la prise de rendez-vous, la téléconsultation et le suivi personnalisé par un professionnel de santé qualifié.</p>
+
+          <h3>2. Compte utilisateur</h3>
+          <ul>
+            <li>L'inscription est gratuite et réservée aux personnes majeures (ou mineurs accompagnés d'un représentant légal).</li>
+            <li>Vous devez fournir des informations exactes, complètes et à jour.</li>
+            <li>Vous êtes responsable de la confidentialité de votre mot de passe.</li>
+          </ul>
+
+          <h3>3. Utilisation acceptable</h3>
+          <p>Vous vous engagez à ne pas usurper l'identité d'un tiers, ne pas perturber le service, et ne pas utiliser la plateforme à des fins illégales ou contraires aux bonnes pratiques médicales.</p>
+
+          <h3>4. Rendez-vous et annulation</h3>
+          <p>Les rendez-vous peuvent être annulés gratuitement jusqu'à 12 heures avant l'horaire prévu. Au-delà, la consultation pourra être facturée.</p>
+
+          <h3>5. Limites de responsabilité</h3>
+          <p>NutriNet ne remplace pas une consultation médicale d'urgence. En cas de symptôme grave, contactez immédiatement le 190 (SAMU Tunisie) ou rendez-vous aux urgences. Les conseils fournis ne constituent pas un diagnostic médical.</p>
+
+          <h3>6. Propriété intellectuelle</h3>
+          <p>L'ensemble des contenus de la plateforme (textes, logos, plans alimentaires) reste la propriété exclusive de NutriNet et ne peut être reproduit sans autorisation.</p>
+
+          <h3>7. Modification et résiliation</h3>
+          <p>Nous nous réservons le droit de modifier ces conditions à tout moment. Vous pouvez supprimer votre compte depuis votre profil à tout moment.</p>
+
+          <h3>8. Droit applicable</h3>
+          <p>Les présentes conditions sont régies par le droit tunisien. Tout litige sera soumis à la compétence exclusive des tribunaux de Tunis.</p>
+        </ng-container>
+      </div>
+
+      <footer class="policy-foot">
+        <button type="button" class="btn" (click)="closePolicy()">Fermer</button>
+      </footer>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,82 @@
+<div class="shell">
+  <app-sidebar active="avis"></app-sidebar>
+
+  <main class="shell-main">
+    <app-topbar></app-topbar>
+
+    <div class="page">
+      <div class="crumbs">
+        <span class="muted">Mon compte</span>
+        <span class="sep">›</span>
+        <span>Mon avis</span>
+      </div>
+
+      <!-- Formulaire d'avis -->
+      <div class="card avis-form">
+        <div class="avis-head">
+          <div class="avis-head-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div>
+            <h2>Votre avis compte</h2>
+            <p class="muted">Partagez votre expérience avec votre nutritionniste. Votre retour nous aide à améliorer votre suivi.</p>
+          </div>
+        </div>
+
+        <div class="rating-block">
+          <div class="rating">
+            <button type="button" class="star"
+                    *ngFor="let s of stars"
+                    [class.filled]="(hoverNote || note) >= s"
+                    (click)="setNote(s)"
+                    (mouseenter)="hoverNote = s"
+                    (mouseleave)="hoverNote = 0"
+                    [attr.aria-label]="s + ' étoile(s)'">
+              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+          </div>
+          <div class="rating-label" [class.placeholder]="!(hoverNote || note)">
+            {{ noteLabel || 'Touchez une étoile pour noter' }}
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl">Votre commentaire (optionnel)</label>
+          <textarea class="textarea" rows="4" [(ngModel)]="commentaire"
+                    placeholder="Qu'avez-vous pensé de votre suivi&nbsp;?"></textarea>
+        </div>
+
+        <button class="btn lg avis-submit" (click)="submit()" [disabled]="saving">
+          {{ saving ? 'Envoi…' : 'Envoyer mon avis' }}
+        </button>
+      </div>
+
+      <!-- Mes avis -->
+      <div class="card">
+        <h2 class="list-title">Mes avis précédents</h2>
+        <div *ngIf="loading" class="empty">Chargement…</div>
+        <div *ngIf="!loading && myAvis.length === 0" class="empty">
+          Vous n'avez pas encore laissé d'avis.
+        </div>
+
+        <ul class="avis-list" *ngIf="!loading && myAvis.length > 0">
+          <li *ngFor="let a of myAvis" class="avis-item">
+            <div class="avis-item-top">
+              <div class="avis-stars" aria-hidden="true">
+                <svg *ngFor="let s of stars" viewBox="0 0 24 24" [class.on]="a.note >= s"
+                     fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+              <span class="avis-badge" [class.on]="a.affiche">
+                {{ a.affiche ? 'Affiché publiquement' : 'En attente de validation' }}
+              </span>
+            </div>
+            <p class="avis-comment" *ngIf="a.commentaire">{{ a.commentaire }}</p>
+            <div class="avis-date">{{ a.created_at | date:'longDate' }}</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <app-chatbot></app-chatbot>
+</div>

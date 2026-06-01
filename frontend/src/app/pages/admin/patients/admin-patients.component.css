@@ -1,0 +1,34 @@
+/* Admin patients — overrides only. Shared styles in src/styles.css. */
+
+/* Titre en haut, rangée de contrôles dessous ; bouton « Ajouter » aligné à droite */
+.page-hd { flex-direction: column; align-items: stretch; }
+.page-hd-actions .btn-add { margin-left: auto; }
+
+/* Status pill specific to patients (profile-complete) */
+.patient-row .profile-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Password field with show/hide toggle */
+.pwd-wrap { position: relative; }
+.pwd-wrap .input { padding-right: 42px; }
+.pwd-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: color .12s, background .12s;
+}
+.pwd-toggle:hover { color: var(--brand); background: var(--brand-soft); }
+.pwd-toggle svg { width: 17px; height: 17px; }

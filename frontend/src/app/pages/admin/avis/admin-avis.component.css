@@ -1,0 +1,35 @@
+/* Admin avis — overrides only. Common admin styles live in styles.css. */
+
+.avis-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.avis-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.avis-row:last-child { border-bottom: none; }
+.avis-row.published { background: linear-gradient(90deg, var(--ok-soft), transparent 60%); border-radius: 10px; padding-left: 12px; }
+
+.avis-main { flex: 1; min-width: 0; }
+.avis-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.avis-name { font-weight: 600; color: var(--ink); font-size: 14px; }
+.avis-stars { display: inline-flex; gap: 2px; }
+.avis-stars svg { width: 15px; height: 15px; color: var(--line); }
+.avis-stars svg.on { color: #f59e0b; }
+.avis-comment { margin: 8px 0 6px; font-size: 13.5px; color: var(--ink); line-height: 1.5; }
+.avis-date { font-size: 12px; color: var(--ink-3); font-family: 'JetBrains Mono', monospace; }
+
+.avis-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex: none;
+}
+
+@media (max-width: 720px) {
+  .avis-row { flex-direction: column; }
+  .avis-action { flex-direction: row; align-items: center; }
+}

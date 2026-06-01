@@ -1,0 +1,123 @@
+<div class="topbar">
+  <div class="topbar-clock">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <div class="tc-text">
+      <span class="tc-time">{{ clockTime }}</span>
+      <span class="tc-date">{{ clockDate }}</span>
+    </div>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-actions">
+    <div class="notif-wrap">
+      <button class="icon-btn" type="button" aria-label="Notifications" (click)="togglePanel(); $event.stopPropagation()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span class="notif-count" *ngIf="unreadCount > 0">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+      </button>
+
+      <div class="notif-panel" *ngIf="panelOpen" (click)="$event.stopPropagation()">
+        <header class="notif-head">
+          <div>
+            <strong>Notifications</strong>
+            <span class="notif-sub" *ngIf="unreadCount > 0">{{ unreadCount }} non lue{{ unreadCount > 1 ? 's' : '' }}</span>
+            <span class="notif-sub" *ngIf="unreadCount === 0 && !loading">Tout est à jour</span>
+          </div>
+          <button class="notif-mark-all" *ngIf="unreadCount > 0" type="button" (click)="markAll($event)">Tout lire</button>
+        </header>
+
+        <div class="notif-body">
+          <div class="notif-loading" *ngIf="loading && notifications.length === 0">Chargement…</div>
+
+          <div class="notif-empty" *ngIf="!loading && notifications.length === 0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <p>Aucune notification</p>
+          </div>
+
+          <button
+            class="notif-item"
+            type="button"
+            *ngFor="let n of notifications.slice(0, 10)"
+            [class.unread]="!n.lu"
+            (click)="open(n)"
+          >
+            <div class="notif-ic" [ngClass]="n.type">
+              <svg *ngIf="n.type === 'success'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+              <svg *ngIf="n.type === 'danger'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              <svg *ngIf="n.type === 'warning'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <svg *ngIf="n.type !== 'success' && n.type !== 'danger' && n.type !== 'warning'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="notif-content">
+              <div class="notif-title">{{ n.titre }}</div>
+              <div class="notif-msg" *ngIf="n.message">{{ n.message }}</div>
+              <div class="notif-time">{{ formatTime(n.created_at) }}</div>
+            </div>
+            <span class="notif-dot" *ngIf="!n.lu" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <footer class="notif-foot" *ngIf="notifications.length > 0">
+          <a routerLink="/notifications" (click)="panelOpen = false">Voir toutes les notifications →</a>
+        </footer>
+      </div>
+    </div>
+
+    <div class="me-wrap">
+      <button class="me" type="button" (click)="toggleMenu($event)" [class.open]="menuOpen">
+        <div class="me-photo">{{ initials }}<span class="me-status" aria-hidden="true"></span></div>
+        <div>
+          <div class="me-name">{{ userName }}</div>
+          <div class="me-role">{{ userRole }}</div>
+        </div>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+
+      <div class="me-menu" *ngIf="menuOpen" (click)="$event.stopPropagation()">
+        <button class="me-menu-item" type="button" (click)="openPasswordModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Modifier le mot de passe
+        </button>
+        <button class="me-menu-item danger" type="button" (click)="logout()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          Déconnexion
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal : changer le mot de passe -->
+<div class="modal-overlay" *ngIf="pwdModalOpen" (click)="closePasswordModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <header class="modal-hd">
+      <div>
+        <h2>Modifier le mot de passe</h2>
+        <div class="muted">Choisissez un nouveau mot de passe sécurisé.</div>
+      </div>
+      <button class="modal-close" type="button" (click)="closePasswordModal()" [disabled]="pwdSaving" aria-label="Fermer">×</button>
+    </header>
+
+    <form class="modal-body" (ngSubmit)="changePassword()" novalidate>
+      <div class="field">
+        <label class="lbl">Mot de passe actuel</label>
+        <input class="input" type="password" name="cpwd" [(ngModel)]="pwd.current_password" autocomplete="current-password" />
+        <button type="button" class="pwd-forgot" (click)="forgotPassword()" [disabled]="pwdSaving">
+          Mot de passe oublié ?
+        </button>
+      </div>
+      <div class="field">
+        <label class="lbl">Nouveau mot de passe</label>
+        <input class="input" type="password" name="npwd" [(ngModel)]="pwd.new_password" autocomplete="new-password" />
+      </div>
+      <div class="field">
+        <label class="lbl">Confirmer le nouveau mot de passe</label>
+        <input class="input" type="password" name="confpwd" [(ngModel)]="pwd.confirm" autocomplete="new-password" />
+      </div>
+
+      <div *ngIf="pwdError" class="alert error">{{ pwdError }}</div>
+
+      <div class="modal-foot">
+        <button class="btn-secondary" type="button" (click)="closePasswordModal()" [disabled]="pwdSaving">Annuler</button>
+        <button class="btn-add" type="submit" [disabled]="pwdSaving">{{ pwdSaving ? 'Modification…' : 'Modifier' }}</button>
+      </div>
+    </form>
+  </div>
+</div>

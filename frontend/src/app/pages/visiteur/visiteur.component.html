@@ -1,0 +1,110 @@
+<!-- Top nav simple -->
+<nav class="vis-top">
+  <div class="wrap">
+    <a routerLink="/" class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
+      </div>
+      <div class="logo-name">Nutri<span>Net</span></div>
+    </a>
+    <a routerLink="/" class="vis-back">← Retour</a>
+  </div>
+</nav>
+
+<section class="vis-section">
+  <div class="wrap">
+    <div class="vis-head">
+      <div class="section-eyebrow">Visiteur</div>
+      <h1 class="vis-title">Calculez votre <em>IMC</em> ou vos <em>besoins caloriques</em>.</h1>
+      <p class="vis-sub">Sans inscription. Tout est calculé localement, vos données ne sont pas envoyées.</p>
+    </div>
+
+    <!-- Bandeau info contextuel (selon l'onglet actif) -->
+    <div class="info-banner" *ngIf="activeCalc === 'imc'">
+      <span class="info-ico-mini">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      </span>
+      <div class="info-banner-body">
+        <strong>IMC</strong> — Indicateur OMS de corpulence calculé à partir du poids et de la taille.
+        <code class="info-eq">poids (kg) / taille² (m)</code>
+      </div>
+    </div>
+
+    <div class="info-banner brand" *ngIf="activeCalc === 'calories'">
+      <span class="info-ico-mini">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      </span>
+      <div class="info-banner-body">
+        <strong>Besoins caloriques</strong> — Dépense énergétique journalière (DEJ) selon votre métabolisme et votre activité.
+        <code class="info-eq">Mifflin-St Jeor × activité</code>
+      </div>
+    </div>
+
+    <div class="calc-single">
+      <div class="calc-tabs">
+        <button type="button" class="calc-tab" [class.active]="activeCalc === 'imc'" (click)="activeCalc = 'imc'">IMC</button>
+        <button type="button" class="calc-tab" [class.active]="activeCalc === 'calories'" (click)="activeCalc = 'calories'">Calories</button>
+      </div>
+
+      <!-- IMC -->
+      <ng-container *ngIf="activeCalc === 'imc'">
+        <div class="calc-grid-2">
+          <div>
+            <label class="calc-lbl">Taille (cm)</label>
+            <input class="calc-input" type="number" min="100" max="250" [(ngModel)]="imcTaille" placeholder="170" />
+          </div>
+          <div>
+            <label class="calc-lbl">Poids (kg)</label>
+            <input class="calc-input" type="number" min="20" max="300" step="0.1" [(ngModel)]="imcPoids" placeholder="70" />
+          </div>
+        </div>
+        <div class="calc-metric" [ngClass]="imcCategorie.cls">
+          <span class="calc-metric-lbl">IMC</span>
+          <span class="calc-metric-val">{{ imc ?? '—' }}</span>
+          <span class="calc-metric-tag">{{ imcCategorie.label }}</span>
+        </div>
+      </ng-container>
+
+      <!-- Calories -->
+      <ng-container *ngIf="activeCalc === 'calories'">
+        <div class="calc-row">
+          <label class="calc-lbl">Sexe</label>
+          <div class="calc-radio">
+            <label class="calc-radio-opt" [class.selected]="calSexe === 'F'">
+              <input type="radio" name="calSexe" value="F" [(ngModel)]="calSexe" /><span>Femme</span>
+            </label>
+            <label class="calc-radio-opt" [class.selected]="calSexe === 'M'">
+              <input type="radio" name="calSexe" value="M" [(ngModel)]="calSexe" /><span>Homme</span>
+            </label>
+          </div>
+        </div>
+        <div class="calc-grid-3">
+          <div>
+            <label class="calc-lbl">Âge</label>
+            <input class="calc-input" type="number" min="10" max="120" [(ngModel)]="calAge" placeholder="30" />
+          </div>
+          <div>
+            <label class="calc-lbl">Taille (cm)</label>
+            <input class="calc-input" type="number" min="100" max="250" [(ngModel)]="calTaille" placeholder="170" />
+          </div>
+          <div>
+            <label class="calc-lbl">Poids (kg)</label>
+            <input class="calc-input" type="number" min="20" max="300" step="0.1" [(ngModel)]="calPoids" placeholder="70" />
+          </div>
+        </div>
+        <div class="calc-row">
+          <label class="calc-lbl">Activité</label>
+          <select class="calc-input" [(ngModel)]="calActivite">
+            <option *ngFor="let a of activites" [value]="a.value">{{ a.label }} — {{ a.desc }}</option>
+          </select>
+        </div>
+        <div class="calc-metric brand">
+          <span class="calc-metric-lbl">Calories</span>
+          <span class="calc-metric-val">{{ calories ?? '—' }}<span class="calc-metric-unit">kcal/j</span></span>
+        </div>
+      </ng-container>
+    </div>
+
+    <p class="vis-disclaimer">⚠️ Estimations indicatives. Consultez Dr. Benali pour un plan personnalisé.</p>
+  </div>
+</section>

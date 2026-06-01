@@ -1,0 +1,155 @@
+<div class="shell">
+  <app-admin-sidebar active="consultations"></app-admin-sidebar>
+
+  <main class="shell-main">
+    <app-topbar userName="Dr. Sarra Benali" initials="SB" userRole="Nutritionniste"></app-topbar>
+
+    <div class="admin-page">
+      <header class="page-hd">
+        <div>
+          <h1>Consultations</h1>
+          <div class="muted">Historique des consultations regroupées par patient — {{ patientGroups.length }} patient(s)</div>
+        </div>
+        <div class="page-hd-actions">
+          <input class="search-input" placeholder="Rechercher par nom, prénom, email, téléphone…" [(ngModel)]="search" name="search" />
+          <button class="btn-add" type="button" (click)="openCreate()">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Nouvelle consultation
+          </button>
+        </div>
+      </header>
+
+      <div *ngIf="error" class="alert error">{{ error }}</div>
+      <div *ngIf="loading" class="empty">Chargement…</div>
+
+      <ng-container *ngIf="!loading">
+        <div *ngIf="patientGroups.length === 0" class="empty">Aucune consultation enregistrée.</div>
+
+        <div *ngIf="search && filteredGroups.length === 0 && patientGroups.length > 0" class="empty">
+          Aucun patient trouvé pour « {{ search }} ».
+        </div>
+
+        <div class="groups">
+          <div *ngFor="let g of filteredGroups" class="group-card">
+
+            <!-- Group header -->
+            <div class="group-hd" (click)="toggleGroup(g.id_patient)">
+              <div class="g-avatar">{{ initials(g) }}</div>
+              <div class="g-info">
+                <strong class="g-name">{{ g.prenom }} {{ g.nom }}</strong>
+                <span class="g-sub">{{ g.email }}<ng-container *ngIf="g.telephone"> · {{ g.telephone }}</ng-container></span>
+              </div>
+              <span class="g-count">{{ g.consultations.length }} consultation{{ g.consultations.length > 1 ? 's' : '' }}</span>
+              <button class="btn-secondary g-add-btn" type="button"
+                      (click)="openCreateForPatient(g); $event.stopPropagation()">
+                + Consultation
+              </button>
+              <svg class="chevron" [class.open]="isExpanded(g.id_patient)"
+                   viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2.5" stroke-linecap="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </div>
+
+            <!-- Consultations list -->
+            <div class="group-body" *ngIf="isExpanded(g.id_patient)">
+              <div *ngFor="let c of g.consultations; let last = last"
+                   class="cons-row" [class.last]="last">
+                <!-- Date + RDV -->
+                <div class="cons-date-col">
+                  <span class="cons-date">{{ c.date_consultation || '—' }}</span>
+                  <span class="cons-rdv" *ngIf="c.rdv_date">RDV {{ c.rdv_date }} {{ c.rdv_heure }}</span>
+                </div>
+                <!-- Metrics -->
+                <div class="cons-metrics">
+                  <span class="metric" *ngIf="c.poids">
+                    <span class="metric-lbl">Poids</span>
+                    <span class="metric-val">{{ c.poids }} kg</span>
+                  </span>
+                  <span class="metric" *ngIf="c.tension_arterielle">
+                    <span class="metric-lbl">Tension</span>
+                    <span class="metric-val">{{ c.tension_arterielle }}</span>
+                  </span>
+                  <span class="metric" *ngIf="c.glycemie">
+                    <span class="metric-lbl">Glycémie</span>
+                    <span class="metric-val">{{ c.glycemie }} g/L</span>
+                  </span>
+                </div>
+                <!-- Diagnostic -->
+                <div class="cons-diag" *ngIf="c.diagnostic">{{ c.diagnostic }}</div>
+                <div class="cons-diag muted" *ngIf="!c.diagnostic">—</div>
+                <!-- Action -->
+                <button class="btn-secondary cons-edit" (click)="openEdit(c)">Modifier</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </main>
+</div>
+
+<!-- Modal consultation -->
+<div *ngIf="modalOpen" class="modal-overlay" (click)="close()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <header class="modal-hd">
+      <div>
+        <h2>{{ editing ? 'Modifier la consultation' : 'Nouvelle consultation' }}</h2>
+        <div class="muted">{{ editing ? 'Mettez à jour les mesures relevées.' : 'Saisissez les mesures relevées lors du rendez-vous.' }}</div>
+      </div>
+      <button class="modal-close" type="button" (click)="close()" aria-label="Fermer">×</button>
+    </header>
+
+    <form class="modal-body" (ngSubmit)="save()" novalidate>
+      <div class="field" *ngIf="!editing">
+        <label class="lbl">Rendez-vous confirmé *</label>
+        <select class="input" name="id_rendez_vous" [(ngModel)]="form.id_rendez_vous">
+          <option value="">— Choisir un RDV —</option>
+          <option *ngFor="let r of filteredRdvList" [value]="r.id_rendez_vous">
+            {{ r.date_rendez_vous }} · {{ r.heure }} · {{ r.patient?.prenom }} {{ r.patient?.nom }}
+          </option>
+        </select>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label class="lbl">Date de consultation</label>
+          <input class="input" type="date" name="date_consultation" [(ngModel)]="form.date_consultation" />
+        </div>
+        <div class="field">
+          <label class="lbl">Poids (kg)</label>
+          <input class="input" type="number" step="0.1" name="poids" [(ngModel)]="form.poids" placeholder="ex : 72.5" />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label class="lbl">Tension artérielle</label>
+          <input class="input" name="tension" [(ngModel)]="form.tension_arterielle" placeholder="ex : 12/8" />
+        </div>
+        <div class="field">
+          <label class="lbl">Glycémie (g/L)</label>
+          <input class="input" name="glycemie" [(ngModel)]="form.glycemie" placeholder="ex : 1.1" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="lbl">Diagnostic</label>
+        <textarea class="input" name="diagnostic" rows="3" [(ngModel)]="form.diagnostic" placeholder="Observations cliniques…"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="lbl">Remarque</label>
+        <textarea class="input" name="remarque" rows="2" [(ngModel)]="form.remarque" placeholder="Notes complémentaires…"></textarea>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn-secondary" type="button" (click)="close()">Annuler</button>
+        <button class="btn-add" type="submit">
+          {{ editing ? 'Mettre à jour' : 'Enregistrer la consultation' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

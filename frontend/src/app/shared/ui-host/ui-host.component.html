@@ -1,0 +1,31 @@
+<!-- Toasts -->
+<div class="toast-stack">
+  <div *ngFor="let t of ui.toasts()" class="toast" [ngClass]="t.type">
+    <span class="toast-ic">
+      <svg *ngIf="t.type === 'success'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <svg *ngIf="t.type === 'error'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+      <svg *ngIf="t.type === 'warning'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <svg *ngIf="t.type === 'info'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    </span>
+    <span class="toast-msg">{{ t.message }}</span>
+    <button class="toast-close" type="button" (click)="ui.dismiss(t.id)" aria-label="Fermer">×</button>
+  </div>
+</div>
+
+<!-- Confirm dialog -->
+<div class="cf-overlay" *ngIf="ui.confirmState() as c" (click)="ui.cancelConfirm()">
+  <div class="cf-dialog" (click)="$event.stopPropagation()">
+    <div class="cf-icon" [class.danger]="c.danger">
+      <svg *ngIf="c.danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <svg *ngIf="!c.danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    </div>
+    <h3 class="cf-title">{{ c.title || 'Confirmation' }}</h3>
+    <p class="cf-message">{{ c.message }}</p>
+    <div class="cf-actions">
+      <button class="cf-btn ghost" type="button" (click)="ui.cancelConfirm()">{{ c.cancelText || 'Annuler' }}</button>
+      <button class="cf-btn" [class.danger]="c.danger" [class.primary]="!c.danger" type="button" (click)="ui.acceptConfirm()">
+        {{ c.confirmText || 'Confirmer' }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,195 @@
+<div class="shell">
+  <app-admin-sidebar active="dashboard"></app-admin-sidebar>
+
+  <main class="shell-main">
+    <app-topbar userName="Dr. Sarra Benali" initials="SB" userRole="Nutritionniste"></app-topbar>
+
+    <div class="admin-page">
+    <header class="page-hd">
+      <div>
+        <div class="eyebrow">Bienvenue</div>
+        <h1>{{ nutritionnisteName || 'Nutritionniste' }}</h1>
+      </div>
+    </header>
+
+    <div *ngIf="error" class="alert error">{{ error }}</div>
+
+    <!-- Stats -->
+    <section class="stats-grid" *ngIf="stats">
+      <a routerLink="/admin/patients" class="stat-card link c-brand">
+        <div class="stat-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="stat-info">
+          <div class="stat-lbl">Patients</div>
+          <div class="stat-val">{{ stats.total_patients }}</div>
+        </div>
+      </a>
+
+      <a routerLink="/admin/rendez-vous" class="stat-card link c-info">
+        <div class="stat-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="stat-info">
+          <div class="stat-lbl">RDV aujourd'hui</div>
+          <div class="stat-val">{{ stats.rdv_today }}</div>
+        </div>
+      </a>
+
+      <a routerLink="/admin/rendez-vous" class="stat-card link c-warn">
+        <div class="stat-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="stat-info">
+          <div class="stat-lbl">En attente</div>
+          <div class="stat-val">{{ stats.rdv_pending }}</div>
+        </div>
+      </a>
+
+      <a routerLink="/admin/rendez-vous" class="stat-card link c-ok">
+        <div class="stat-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="stat-info">
+          <div class="stat-lbl">À venir (confirmés)</div>
+          <div class="stat-val">{{ stats.rdv_confirmed_upcoming }}</div>
+        </div>
+      </a>
+
+    </section>
+
+    <!-- RDV lists -->
+    <div class="row-2">
+      <!-- RDV du jour -->
+      <section class="card">
+        <div class="section-hd">
+          <h2>Rendez-vous du jour</h2>
+          <a routerLink="/admin/rendez-vous" class="see-all">Tout voir →</a>
+        </div>
+        <div *ngIf="todayRdv.length === 0" class="empty">Aucun rendez-vous aujourd'hui.</div>
+        <ul class="rdv-list" *ngIf="todayRdv.length > 0">
+          <li *ngFor="let r of todayRdv">
+            <div class="rdv-time">{{ r.heure }}</div>
+            <div class="rdv-body">
+              <div class="rdv-name">{{ r.patient?.prenom }} {{ r.patient?.nom }}</div>
+              <div class="rdv-meta">{{ r.patient?.telephone }}</div>
+            </div>
+            <span class="badge" [class.ok]="r.statut === 'confirme'" [class.warn]="r.statut === 'en_attente'" [class.danger]="r.statut === 'annule'">
+              {{ r.statut }}
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- En attente de confirmation -->
+      <section class="card">
+        <div class="section-hd">
+          <h2>En attente de confirmation</h2>
+          <a routerLink="/admin/rendez-vous" class="see-all">Tout voir →</a>
+        </div>
+        <div *ngIf="upcomingRdv.length === 0" class="empty">Aucune demande en attente.</div>
+        <ul class="rdv-list" *ngIf="upcomingRdv.length > 0">
+          <li *ngFor="let r of upcomingRdv">
+            <div class="rdv-time bubble">
+              <div class="d">{{ r.date_rendez_vous }}</div>
+              <div class="h">{{ r.heure }}</div>
+            </div>
+            <div class="rdv-body">
+              <div class="rdv-name">{{ r.patient?.prenom }} {{ r.patient?.nom }}</div>
+              <div class="rdv-meta">{{ r.patient?.email }}</div>
+            </div>
+            <div class="actions">
+              <button class="btn-mini ok" (click)="confirm(r)" title="Confirmer">✓</button>
+              <button class="btn-mini danger" (click)="cancel(r)" title="Refuser">✕</button>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- Charts -->
+    <div class="row-2">
+      <!-- RDV de la semaine -->
+      <section class="card">
+        <div class="section-hd">
+          <h2>Rendez-vous de la semaine</h2>
+        </div>
+        <div class="chart-week">
+          <div class="chart-col" *ngFor="let b of weekBars">
+            <div class="bar-total">{{ b.total || '' }}</div>
+            <div class="bar-area">
+              <div class="bar-stack" [style.height.px]="barHeight(b)"
+                   [title]="b.confirme + ' confirmés · ' + b.en_attente + ' en attente · ' + b.annule + ' annulés'">
+                <div class="bar-seg confirme" [style.flex]="b.confirme"></div>
+                <div class="bar-seg en_attente" [style.flex]="b.en_attente"></div>
+                <div class="bar-seg annule" [style.flex]="b.annule"></div>
+              </div>
+            </div>
+            <div class="chart-x" [class.today]="b.isToday">{{ b.label }}</div>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <span><i class="dot ok"></i> Confirmés</span>
+          <span><i class="dot warn"></i> En attente</span>
+          <span><i class="dot danger"></i> Annulés</span>
+        </div>
+      </section>
+
+      <!-- Répartition des statuts -->
+      <section class="card">
+        <div class="section-hd">
+          <h2>Répartition des rendez-vous</h2>
+        </div>
+        <div *ngIf="statusDist.total === 0" class="empty">Aucun rendez-vous enregistré.</div>
+        <ng-container *ngIf="statusDist.total > 0">
+          <div class="dist-bar">
+            <div class="dist-seg ok" [style.width.%]="pct(statusDist.confirme)"></div>
+            <div class="dist-seg warn" [style.width.%]="pct(statusDist.en_attente)"></div>
+            <div class="dist-seg danger" [style.width.%]="pct(statusDist.annule)"></div>
+          </div>
+          <ul class="dist-legend">
+            <li><span class="dot ok"></span> Confirmés <b>{{ statusDist.confirme }}</b></li>
+            <li><span class="dot warn"></span> En attente <b>{{ statusDist.en_attente }}</b></li>
+            <li><span class="dot danger"></span> Annulés <b>{{ statusDist.annule }}</b></li>
+            <li class="total"><span class="dot"></span> Total <b>{{ statusDist.total }}</b></li>
+          </ul>
+        </ng-container>
+      </section>
+    </div>
+
+    <!-- Démographie des patients -->
+    <div class="demo-grid">
+      <section class="card chart-card">
+        <div class="section-hd">
+          <h2>Répartition par sexe</h2>
+          <span class="muted">{{ totalPatients }} patient(s)</span>
+        </div>
+        <div *ngIf="patientsLoaded && totalPatients === 0" class="empty">Aucun patient actif.</div>
+        <div class="chart-canvas-wrap" *ngIf="patientsLoaded && totalPatients > 0">
+          <canvas #sexChart></canvas>
+        </div>
+      </section>
+
+      <section class="card chart-card">
+        <div class="section-hd">
+          <h2>Objectifs des patients</h2>
+        </div>
+        <div *ngIf="patientsLoaded && totalPatients === 0" class="empty">Aucun patient actif.</div>
+        <div class="chart-canvas-wrap" *ngIf="patientsLoaded && totalPatients > 0">
+          <canvas #objectifChart></canvas>
+        </div>
+      </section>
+
+      <section class="card chart-card">
+        <div class="section-hd">
+          <h2>Distribution par âge</h2>
+        </div>
+        <div *ngIf="patientsLoaded && totalPatients === 0" class="empty">Aucun patient actif.</div>
+        <div class="chart-canvas-wrap" *ngIf="patientsLoaded && totalPatients > 0">
+          <canvas #ageChart></canvas>
+        </div>
+      </section>
+    </div>
+    </div>
+  </main>
+</div>

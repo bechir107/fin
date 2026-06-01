@@ -1,0 +1,174 @@
+<div class="auth-shell">
+  <aside class="auth-aside">
+    <a routerLink="/" class="auth-brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
+      </div>
+      <div class="brand-name">Nutri<span>Net</span></div>
+    </a>
+
+    <div class="auth-aside-inner">
+      <div class="auth-eyebrow"><span class="dot"></span>Profil médical</div>
+      <h2>Aidez-nous à personnaliser votre suivi.</h2>
+      <p>Ces informations permettent à Dr. Benali de préparer votre première consultation et d'adapter votre plan alimentaire dès le départ.</p>
+
+      <ul class="auth-perks">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+          Plan alimentaire personnalisé
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+          Objectifs adaptés à votre santé
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+          Données 100% confidentielles (HDS)
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+          Vous pouvez les compléter plus tard
+        </li>
+      </ul>
+    </div>
+
+    <div class="auth-aside-foot">© 2026 Cabinet Dr. Sarah Benali</div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-top">
+      <span class="muted">Étape 2 sur 2</span>
+      </div>
+
+    <div class="auth-form-wrap">
+      <div class="auth-form">
+        <div class="auth-eyebrow indigo"><span class="dot"></span>Informations médicales</div>
+        <h1>Complétez votre profil<span *ngIf="userName">, {{ userName }}</span>.</h1>
+        <p class="auth-sub">Ces informations ne sont partagées qu'avec votre praticien.</p>
+
+        <form (ngSubmit)="submit()" novalidate>
+
+          <div class="field auth-field">
+            <label class="lbl">Sexe <span class="req">*</span></label>
+            <div class="radio-group">
+              <label class="radio-opt" [class.selected]="sexe === 'M'">
+                <input type="radio" name="sexe" value="M" [(ngModel)]="sexe" />
+                <span>Homme</span>
+              </label>
+              <label class="radio-opt" [class.selected]="sexe === 'F'">
+                <input type="radio" name="sexe" value="F" [(ngModel)]="sexe" />
+                <span>Femme</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field auth-field">
+            <label class="lbl">Pays <span class="req">*</span></label>
+            <select class="select" name="pays" [(ngModel)]="pays" (ngModelChange)="onCountryChange()">
+              <option *ngFor="let p of pays_list" [value]="p">{{ p }}</option>
+            </select>
+          </div>
+
+          <div class="field auth-field">
+            <label class="lbl">{{ region_label }} <span class="req">*</span></label>
+            <select class="select" name="gouvernorat" [(ngModel)]="gouvernorat">
+              <option value="" disabled selected>Sélectionnez votre {{ region_label.toLowerCase() }}</option>
+              <option *ngFor="let r of available_regions" [value]="r">{{ r }}</option>
+            </select>
+          </div>
+
+          <div class="field auth-field">
+            <label class="lbl">Rue <span class="req">*</span></label>
+            <input class="input" name="rue" [(ngModel)]="rue" placeholder="14 rue des Oliviers" />
+          </div>
+
+          <div class="field auth-field">
+            <label class="lbl">Objectif nutritionnel <span class="req">*</span></label>
+            <div class="objectif-grid">
+              <button
+                *ngFor="let obj of objectifs"
+                type="button"
+                class="obj-chip"
+                [class.selected]="objectif === obj.value"
+                (click)="objectif = obj.value"
+              >
+                <span class="obj-icon">{{ obj.icon }}</span>
+                <span>{{ obj.label }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field auth-field">
+            <label class="lbl">Allergies alimentaires <span class="opt">(optionnel — plusieurs possibles)</span></label>
+            <div class="tag-grid">
+              <button
+                *ngFor="let a of allergiesOptions"
+                type="button"
+                class="tag-chip"
+                [class.selected]="selectedAllergies.includes(a)"
+                (click)="toggleAllergie(a)"
+              >{{ a }}</button>
+            </div>
+            <div class="tag-add">
+              <input
+                class="input"
+                name="customAllergie"
+                [(ngModel)]="customAllergie"
+                placeholder="Autre allergie…"
+                (keydown.enter)="$event.preventDefault(); addCustomAllergie()"
+              />
+              <button type="button" class="btn ghost" (click)="addCustomAllergie()" [disabled]="!customAllergie.trim()">Ajouter</button>
+            </div>
+            <div class="tag-selected" *ngIf="selectedAllergies.length">
+              <span class="tag-pill" *ngFor="let a of selectedAllergies">
+                {{ a }}
+                <button type="button" class="tag-remove" (click)="removeAllergie(a)" aria-label="Retirer">×</button>
+              </span>
+            </div>
+          </div>
+
+          <div class="field auth-field">
+            <label class="lbl">Maladies chroniques <span class="opt">(optionnel — plusieurs possibles)</span></label>
+            <div class="tag-grid">
+              <button
+                *ngFor="let m of maladiesOptions"
+                type="button"
+                class="tag-chip"
+                [class.selected]="selectedMaladies.includes(m)"
+                (click)="toggleMaladie(m)"
+              >{{ m }}</button>
+            </div>
+            <div class="tag-add">
+              <input
+                class="input"
+                name="customMaladie"
+                [(ngModel)]="customMaladie"
+                placeholder="Autre maladie chronique…"
+                (keydown.enter)="$event.preventDefault(); addCustomMaladie()"
+              />
+              <button type="button" class="btn ghost" (click)="addCustomMaladie()" [disabled]="!customMaladie.trim()">Ajouter</button>
+            </div>
+            <div class="tag-selected" *ngIf="selectedMaladies.length">
+              <span class="tag-pill" *ngFor="let m of selectedMaladies">
+                {{ m }}
+                <button type="button" class="tag-remove" (click)="removeMaladie(m)" aria-label="Retirer">×</button>
+              </span>
+            </div>
+          </div>
+
+          <div *ngIf="error" class="auth-error">{{ error }}</div>
+
+          <button class="btn lg auth-submit" type="submit" [disabled]="loading">
+            <span *ngIf="!loading">Enregistrer et accéder au tableau de bord</span>
+            <span *ngIf="loading">Enregistrement…</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+
+          <p class="auth-tos">
+            Vous pouvez modifier ces informations à tout moment dans votre profil.
+          </p>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>

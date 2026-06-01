@@ -1,0 +1,164 @@
+/* Admin dashboard — overrides only.
+   Common styles (.admin-page, .stat-card, .card, .btn-mini, .badge, .rdv-list…)
+   live in src/styles.css under "ADMIN Design System". */
+
+/* Welcome eyebrow above page title */
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--brand);
+  margin-bottom: 4px;
+}
+
+/* RDV time bubble in the "en attente" list */
+.rdv-time.bubble {
+  background: var(--brand-soft);
+  color: var(--brand);
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: center;
+  min-width: 90px;
+}
+.rdv-time.bubble .d { color: var(--brand); }
+
+.actions { display: flex; gap: 6px; }
+
+/* ── Stat cards (clickable, design simple) ──────────────────── */
+.stat-card.link {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* ── Weekly bar chart ───────────────────────────────────────── */
+.chart-week {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  height: 200px;
+}
+.chart-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.bar-total {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+  height: 14px;
+}
+.bar-area {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.bar-stack {
+  width: 34px;
+  min-height: 3px;
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 6px 6px 0 0;
+  overflow: hidden;
+  background: var(--bg);
+  transition: height .25s ease;
+}
+.bar-seg.confirme   { background: var(--ok); }
+.bar-seg.en_attente { background: var(--warn); }
+.bar-seg.annule     { background: var(--danger); }
+.chart-x {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.chart-x.today { color: var(--brand); font-weight: 700; }
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ── Status distribution ────────────────────────────────────── */
+.dist-bar {
+  display: flex;
+  height: 16px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.dist-seg { height: 100%; transition: width .25s ease; }
+.dist-seg.ok     { background: var(--ok); }
+.dist-seg.warn   { background: var(--warn); }
+.dist-seg.danger { background: var(--danger); }
+
+.dist-legend {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 18px;
+}
+.dist-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.dist-legend li b { margin-left: auto; color: var(--ink); font-weight: 700; }
+.dist-legend li.total { color: var(--ink-3); }
+
+/* Shared color dot */
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--ink-3);
+  flex: none;
+}
+.dot.ok     { background: var(--ok); }
+.dot.warn   { background: var(--warn); }
+.dot.danger { background: var(--danger); }
+
+/* ── Patient demographics (Chart.js) ────────────────────────── */
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.chart-card .section-hd .muted {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.chart-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 210px;
+}
+.chart-canvas-wrap canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@media (max-width: 1100px) {
+  .demo-grid { grid-template-columns: 1fr 1fr; }
+  .demo-grid .chart-card:nth-child(3) { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .demo-grid { grid-template-columns: 1fr; }
+  .demo-grid .chart-card:nth-child(3) { grid-column: auto; }
+}
