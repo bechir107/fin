@@ -65,6 +65,24 @@ export class LoginComponent implements OnInit {
   }
 
   loginWithGoogle() {
-    window.location.href = 'http://localhost:5000/api/auth/google';
+    this.error = '';
+    this.loading = true;
+    this.auth.loginWithGooglePopup().subscribe({
+      next: (user) => {
+        this.loading = false;
+        let dest = '/dashboard';
+        if (user.role === 'nutritionniste') {
+          dest = '/admin';
+        } else if (user.profile_complete === false) {
+          dest = '/complete-profile';
+        }
+        this.router.navigate([dest]);
+      },
+      error: (err) => {
+        this.loading = false;
+        if (err?.message === 'popup_closed') return; // l'utilisateur a fermé le popup
+        this.error = 'La connexion avec Google a échoué. Veuillez réessayer.';
+      }
+    });
   }
 }

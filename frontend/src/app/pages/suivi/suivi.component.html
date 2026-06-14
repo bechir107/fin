@@ -116,6 +116,7 @@
                 <th>Glycémie</th>
                 <th>Tension</th>
                 <th>Diagnostic &amp; remarque</th>
+                <th>Fichier</th>
               </tr>
             </thead>
             <tbody>
@@ -140,6 +141,13 @@
                 <td class="diag">
                   <div class="diag-main">{{ r.diagnostic ?? '—' }}</div>
                   <div class="diag-sub" *ngIf="r.remarque">{{ r.remarque }}</div>
+                </td>
+                <td>
+                  <button *ngIf="r.has_fichier" type="button" class="dl-btn" (click)="downloadFichier(r)" [disabled]="r.downloading">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    {{ r.downloading ? '…' : r.fichier_nom || 'Fichier' }}
+                  </button>
+                  <span *ngIf="!r.has_fichier" class="mono" style="color:var(--ink-3)">—</span>
                 </td>
               </tr>
             </tbody>

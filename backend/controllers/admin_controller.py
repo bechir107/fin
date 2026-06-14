@@ -3,7 +3,7 @@
 Toutes les routes sont sous /api/admin et protegees par require_nutritionniste.
 """
 
-from flask import Blueprint, request, jsonify, current_app
+from flask import Blueprint, request, jsonify, current_app, send_file
 from middlewares.auth_middleware import require_nutritionniste
 from services import admin_service
 from services import avis_service
@@ -174,6 +174,38 @@ def update_consultation(id_c):
         return jsonify({'error': str(e)}), 404
 
 
+# ---------- fichier attache a une consultation ----------
+
+@admin_bp.post('/consultations/<int:id_c>/fichier')
+@require_nutritionniste
+def upload_fichier(id_c):
+    if 'file' not in request.files:
+        return jsonify({'error': 'Aucun fichier fourni'}), 400
+    try:
+        return jsonify(admin_service.upload_consultation_file(id_c, request.files['file'])), 200
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+
+
+@admin_bp.delete('/consultations/<int:id_c>/fichier')
+@require_nutritionniste
+def delete_fichier(id_c):
+    try:
+        return jsonify(admin_service.delete_consultation_file(id_c)), 200
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 404
+
+
+@admin_bp.get('/consultations/<int:id_c>/fichier')
+@require_nutritionniste
+def download_fichier_admin(id_c):
+    try:
+        path, nom = admin_service.get_consultation_file_path(id_c)
+        return send_file(path, as_attachment=True, download_name=nom)
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 404
+
+
 # ---------- disponibilites ----------
 
 @admin_bp.get('/disponibilites')
@@ -207,44 +239,6 @@ def update_disponibilite(id_d):
 def delete_disponibilite(id_d):
     try:
         admin_service.delete_disponibilite(id_d)
-        return jsonify({'success': True}), 200
-    except ValueError as e:
-        return jsonify({'error': str(e)}), 404
-
-
-# ---------- meal plan templates ----------
-
-@admin_bp.get('/templates')
-@require_nutritionniste
-def list_templates():
-    return jsonify(admin_service.list_templates()), 200
-
-
-@admin_bp.post('/templates')
-@require_nutritionniste
-def create_template():
-    data = request.get_json(silent=True) or {}
-    try:
-        return jsonify(admin_service.create_template(data)), 201
-    except ValueError as e:
-        return jsonify({'error': str(e)}), 400
-
-
-@admin_bp.patch('/templates/<int:id_t>')
-@require_nutritionniste
-def update_template(id_t):
-    data = request.get_json(silent=True) or {}
-    try:
-        return jsonify(admin_service.update_template(id_t, data)), 200
-    except ValueError as e:
-        return jsonify({'error': str(e)}), 404
-
-
-@admin_bp.delete('/templates/<int:id_t>')
-@require_nutritionniste
-def delete_template(id_t):
-    try:
-        admin_service.delete_template(id_t)
         return jsonify({'success': True}), 200
     except ValueError as e:
         return jsonify({'error': str(e)}), 404

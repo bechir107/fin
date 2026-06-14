@@ -1,0 +1,40 @@
+@startuml NutriNet - Génération d'un plan alimentaire par IA
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 16
+
+actor "Nutritionniste" as N
+participant "Vue\n(admin-plans)" as UI
+participant "Controller\n(admin_controller)" as Ctrl
+participant "Base de connaissances\n(ChromaDB)" as KB
+participant "Système IA\n(OpenAI)" as IA
+participant "Modèle\n(MySQL)" as DB
+
+ref over N, DB : S'authentifier
+
+N -> UI : 1: Lancer la génération (cuisine, instructions)
+activate UI
+UI -> Ctrl : 2: POST /api/admin/patients/{id}/generate-plan
+activate Ctrl
+
+Ctrl -> KB : 3: Rechercher des profils similaires (RAG)
+activate KB
+KB --> Ctrl : 4: Cas similaires
+deactivate KB
+
+Ctrl -> IA : 5: Demander un plan personnalisé (format JSON)
+activate IA
+IA --> Ctrl : 6: Retourner le plan (JSON)
+deactivate IA
+
+Ctrl -> Ctrl : 7: Analyser (parser) le JSON
+Ctrl -> DB : 8: Enregistrer le plan (PatientMealPlan)
+activate DB
+DB --> Ctrl : 9: Confirmation
+deactivate DB
+
+Ctrl --> UI : 10: Plan créé
+deactivate Ctrl
+UI --> N : 11: Afficher le plan généré
+deactivate UI
+@enduml

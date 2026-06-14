@@ -1,0 +1,37 @@
+@startuml NutriNet - Cas d'utilisation Sprint 2
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+hide circle
+
+actor "Nutritionniste" as N
+actor "Patient" as P
+actor "Service IA (OpenAI)" as IA
+actor "Base de connaissances\n(ChromaDB)" as KB
+
+rectangle "Sprint 2 — Gestion des comptes et assistant nutritionnel" {
+  usecase "Visualiser le tableau de bord\net les statistiques" as UC1
+  usecase "Gérer les patients" as UC2
+  usecase "Ajouter un patient" as UC2a
+  usecase "Modifier un patient" as UC2b
+  usecase "Archiver / restaurer un patient" as UC2c
+  usecase "Rechercher un patient" as UC2d
+  usecase "Consulter le dossier d'un patient" as UC2e
+  usecase "Échanger avec le chatbot" as UC3
+  usecase "Rechercher des informations fiables" as UC4
+}
+
+N --> UC1
+N --> UC2
+UC2 ..> UC2a : <<include>>
+UC2 ..> UC2b : <<include>>
+UC2 ..> UC2c : <<include>>
+UC2 ..> UC2d : <<include>>
+UC2 ..> UC2e : <<include>>
+
+P --> UC3
+UC3 ..> UC4 : <<include>>
+UC4 --> KB
+UC3 --> IA
+@enduml

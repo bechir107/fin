@@ -1,0 +1,48 @@
+@startuml NutriNet - Diagramme de séquence : S'inscrire
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+actor "Visiteur" as V
+participant "Page d'inscription\n(RegisterComponent)" as UI
+participant "Controller\n(auth_controller)" as Ctrl
+participant "Modèle\n(User / Patient)" as Model
+participant "Service de messagerie" as Mail
+
+V -> UI : Accéder au formulaire d'inscription
+activate UI
+
+loop Tant que la saisie est incorrecte
+  V -> UI : Saisir (nom, prénom, email, téléphone, mot de passe)
+  V -> UI : Cliquer sur "S'inscrire"
+  UI -> UI : Contrôle de saisie (champs + mot de passe >= 8)
+  UI --> V : Afficher l'erreur de saisie
+end
+
+UI -> Ctrl : Register (nom, prénom, email, téléphone, mot de passe)
+activate Ctrl
+
+Ctrl -> Model : Vérifier si l'e-mail existe déjà
+activate Model
+Model --> Ctrl : Résultat de la vérification
+deactivate Model
+
+alt E-mail déjà utilisé
+  Ctrl --> UI : Échec
+  UI --> V : "Cette adresse e-mail est déjà utilisée"
+else E-mail disponible
+  Ctrl -> Ctrl : Hacher le mot de passe (bcrypt)
+  Ctrl -> Model : Créer le compte (User + profil Patient)
+  activate Model
+  Model --> Ctrl : Compte créé
+  deactivate Model
+  Ctrl -> Mail : Envoyer l'e-mail de bienvenue
+  Ctrl -> Ctrl : Générer le jeton JWT
+  Ctrl --> UI : Jeton + données utilisateur
+  UI --> V : Redirection (complétion du profil)
+end
+
+deactivate Ctrl
+deactivate UI
+@enduml

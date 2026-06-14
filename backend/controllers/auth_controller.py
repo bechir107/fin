@@ -67,9 +67,31 @@ def google_login():
     return oauth.google.authorize_redirect(GOOGLE_CALLBACK)
 
 
+def _oauth_popup_response(payload: dict):
+    """Renvoie une page HTML qui transmet le resultat OAuth a la fenetre parente
+    (popup) via postMessage, puis se ferme. Remplace l'ancienne redirection."""
+    import json as _json
+    frontend_origin = (current_app.config['FRONTEND_URL'] or '').split(',')[0].strip()
+    target = _json.dumps(frontend_origin) if frontend_origin else '"*"'
+    data_json = _json.dumps(payload)
+    return f"""<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Connexion Google</title></head>
+<body style="font-family:'Plus Jakarta Sans',sans-serif;color:#64748b;text-align:center;padding-top:40px">
+<p>Connexion en cours&hellip; vous pouvez fermer cette fen&ecirc;tre.</p>
+<script>
+  (function () {{
+    var msg = Object.assign({{ source: 'google-oauth' }}, {data_json});
+    try {{ if (window.opener) window.opener.postMessage(msg, {target}); }} catch (e) {{}}
+    window.close();
+  }})();
+</script>
+</body>
+</html>"""
+
+
 @auth_bp.get('/google/callback')
 def google_callback():
-    frontend_url = current_app.config['FRONTEND_URL']
     try:
         token_data = oauth.google.authorize_access_token()
         userinfo = token_data.get('userinfo') or oauth.google.userinfo()
@@ -80,10 +102,10 @@ def google_callback():
             prenom=userinfo.get('given_name', ''),
             nom=userinfo.get('family_name', ''),
         )
-        return redirect(f"{frontend_url}/oauth-callback?token={result['token']}")
+        return _oauth_popup_response({'token': result['token']})
     except Exception as e:
         current_app.logger.error(f"OAuth error: {e}")
-        return redirect(f"{frontend_url}/login?error=oauth_failed")
+        return _oauth_popup_response({'error': 'oauth_failed'})
 
 
 @auth_bp.patch('/complete-profile')

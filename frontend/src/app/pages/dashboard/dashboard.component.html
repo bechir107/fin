@@ -199,3 +199,17 @@
 </div>
 
 <app-chatbot></app-chatbot>
+
+<!-- Fenêtre de bienvenue (affichée une seule fois après l'inscription) -->
+<div class="welcome-modal-overlay" *ngIf="welcomeName" (click)="dismissWelcome()">
+  <div class="welcome-modal" (click)="$event.stopPropagation()">
+    <button type="button" class="welcome-modal-x" (click)="dismissWelcome()" aria-label="Fermer">×</button>
+    <div class="welcome-modal-icon">🎉</div>
+    <h2 class="welcome-modal-title">Bienvenue sur NutriNet, {{ welcomeName }} !</h2>
+    <p class="welcome-modal-text">
+      Votre compte a bien été créé. Complétez votre profil et prenez votre premier
+      rendez-vous pour démarrer votre suivi nutritionnel.
+    </p>
+    <button type="button" class="welcome-modal-btn" (click)="dismissWelcome()">Commencer</button>
+  </div>
+</div>

@@ -113,3 +113,51 @@
   .cons-row { grid-template-columns: 1fr; gap: 8px; }
   .group-hd { flex-wrap: wrap; }
 }
+
+/* ── Fichier joint (modale consultation) ────────────────────── */
+.lbl-sub {
+  font-weight: 400; font-size: 11px;
+  color: var(--ink-3); margin-left: 8px;
+}
+.fichier-existant {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.fichier-existant.pending { background: var(--warn-soft); border-color: var(--warn); }
+.fichier-nom {
+  flex: 1; min-width: 0;
+  font-size: 13px; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fichier-size { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+.btn-xs {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 8px; font-size: 11.5px; font-weight: 600;
+  border-radius: 6px; border: 1px solid var(--line);
+  background: #fff; color: var(--ink-2); cursor: pointer;
+  transition: background .12s, color .12s;
+  flex: none; font-family: inherit;
+}
+.btn-xs:hover { background: var(--brand-soft); color: var(--brand); border-color: var(--brand); }
+.btn-danger-xs {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 8px; font-size: 11.5px; font-weight: 600;
+  border-radius: 6px; border: 1px solid var(--line);
+  background: #fff; color: var(--ink-3); cursor: pointer;
+  transition: background .12s, color .12s;
+  flex: none; font-family: inherit;
+}
+.btn-danger-xs:hover { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+.fichier-upload-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px;
+  background: var(--brand-soft); border: 1px dashed var(--brand);
+  border-radius: 8px; color: var(--brand);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background .12s;
+}
+.fichier-upload-btn:hover { background: #e0e7ff; }

@@ -13,6 +13,8 @@ class Consultation(db.Model):
     tension_arterielle = db.Column(db.String(20))
     diagnostic         = db.Column(db.Text)
     remarque           = db.Column(db.Text)
+    fichier_stocke     = db.Column(db.String(255), nullable=True)   # uuid.ext sur disque
+    fichier_nom        = db.Column(db.String(255), nullable=True)   # nom original affiché
 
     # `rdv.consultations` + `consultation.rendez_vous`
     rendez_vous = db.relationship('RendezVous', backref='consultations')
@@ -72,4 +74,6 @@ class Consultation(db.Model):
             'tension_diastolique': dia,
             'diagnostic': self.diagnostic,
             'remarque': self.remarque,
+            'fichier_nom': self.fichier_nom,
+            'has_fichier': bool(self.fichier_stocke),
         }

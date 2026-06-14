@@ -5,14 +5,10 @@ import { AdminSidebarComponent } from '../../../shared/admin-sidebar/admin-sideb
 import { TopbarComponent } from '../../../shared/topbar/topbar.component';
 import {
   AdminService,
-  MealPlanTemplate,
   PatientRow,
   PatientMealPlan,
 } from '../../../services/admin.service';
 import { UiService } from '../../../services/ui.service';
-
-const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-const MEALS = ['petit_dej', 'dej', 'collation', 'diner'];
 
 @Component({
   selector: 'app-admin-plans',
@@ -23,8 +19,6 @@ const MEALS = ['petit_dej', 'dej', 'collation', 'diner'];
 })
 export class AdminPlansComponent implements OnInit, OnDestroy {
   @HostBinding('class.admin-host') hostClass = true;
-
-  tab: 'patients' | 'templates' = 'patients';
 
   // ── Patient plans ──────────────────────────────────────────────
   patients: PatientRow[] = [];
@@ -55,27 +49,6 @@ export class AdminPlansComponent implements OnInit, OnDestroy {
     petit_dejeuner: 'Petit-déjeuner', dejeuner: 'Déjeuner', collation: 'Collation', diner: 'Dîner',
   };
 
-  // ── Templates ──────────────────────────────────────────────────
-  templates: MealPlanTemplate[] = [];
-  templateQuery = '';
-  loading = true;
-  error = '';
-  modalOpen = false;
-  editing: MealPlanTemplate | null = null;
-  form: any = this._emptyForm();
-
-  // Sélecteur de patient dans le formulaire de template (assignation directe)
-  tplPatientQuery = '';
-  tplPatientDropdownOpen = false;
-  tplSelectedPatient: PatientRow | null = null;
-
-  readonly jours = JOURS;
-  readonly meals = MEALS;
-  readonly objectifs = ['perte_poids', 'prise_masse', 'equilibre', 'maintien'];
-  readonly mealLabels: Record<string, string> = {
-    petit_dej: 'Petit-déjeuner', dej: 'Déjeuner', collation: 'Collation', diner: 'Dîner'
-  };
-
   private readonly DAY_ORDER = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
   private readonly MEAL_ORDER = ['petit_dejeuner','dejeuner','collation','diner'];
 
@@ -84,11 +57,8 @@ export class AdminPlansComponent implements OnInit, OnDestroy {
   ngOnInit() {
     document.body.classList.add('has-shell');
     this.admin.listPatients().subscribe({ next: (rows) => { this.patients = rows; }, error: () => {} });
-    this.loadTemplates();
   }
   ngOnDestroy() { document.body.classList.remove('has-shell'); }
-
-  setTab(t: 'patients' | 'templates') { this.tab = t; }
 
   // ── Patient dropdown ───────────────────────────────────────────
 
@@ -169,6 +139,162 @@ export class AdminPlansComponent implements OnInit, OnDestroy {
       if (!ok) return;
       this.admin.deletePatientPlan(p.id).subscribe(() => this.loadPatientPlans());
     });
+  }
+
+  // ── Impression / export PDF du plan ─────────────────────────────
+  printPlan(p: PatientMealPlan) {
+    const win = window.open('', '_blank', 'width=900,height=1100');
+    if (!win) {
+      this.ui.error('Le navigateur a bloqué l\'ouverture de la fenêtre d\'impression.');
+      return;
+    }
+    win.document.write(this.buildPrintHtml(p));
+    win.document.close();
+    // Laisse le temps aux ressources de se charger avant la boîte d'impression
+    win.onload = () => { setTimeout(() => { win.focus(); win.print(); }, 250); };
+  }
+
+  private esc(s: any): string {
+    if (s === null || s === undefined) return '';
+    return String(s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  private buildPrintHtml(p: PatientMealPlan): string {
+    const patient = this.selectedPatient;
+    const patientName = patient ? this.esc(this.patientLabel(patient)) : '';
+    const patientMeta = patient
+      ? [patient.user?.email, patient.user?.telephone].filter(Boolean).map(x => this.esc(x)).join(' · ')
+      : '';
+    const dates = p.date_debut
+      ? `Du ${this.esc(p.date_debut)} au ${this.esc(p.date_fin || '—')}`
+      : 'Durée non spécifiée';
+    const now = new Date().toLocaleDateString('fr-FR', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    });
+
+    const days = this.contenuKeys(p.contenu);
+    const daysHtml = days.length === 0
+      ? '<p class="empty">Aucun repas défini.</p>'
+      : days.map(jour => this.buildDayHtml(jour, p.contenu[jour])).join('');
+
+    return `<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>${this.esc(p.nom)} — ${patientName || 'Plan alimentaire'}</title>
+  <style>
+    @page { size: A4; margin: 16mm 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: #0f1530; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .hd { display: flex; justify-content: space-between; align-items: flex-start;
+          border-bottom: 2px solid #4f46e5; padding-bottom: 14px; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark { width: 32px; height: 32px; border-radius: 8px; background: #4f46e5;
+                  color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+    .brand-name { font-weight: 800; font-size: 18px; letter-spacing: -0.01em; }
+    .brand-name span { color: #4f46e5; }
+    .hd-meta { font-size: 10.5px; color: #6b7280; text-align: right; line-height: 1.5; }
+    h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.02em; }
+    .sub { color: #6b7280; font-size: 12.5px; margin-bottom: 18px; }
+    .patient-box { background: #eef2ff; border-left: 3px solid #4f46e5;
+                   padding: 10px 14px; border-radius: 6px; margin-bottom: 22px; }
+    .patient-name { font-weight: 700; font-size: 14px; }
+    .patient-meta { font-size: 11.5px; color: #4b5563; margin-top: 2px; }
+    .day { margin: 0 0 16px; page-break-inside: avoid; }
+    .day-name { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+                color: #4f46e5; padding-bottom: 4px; border-bottom: 1px solid #e5e7eb; margin-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { text-align: left; font-weight: 600; color: #6b7280; font-size: 10.5px;
+         text-transform: uppercase; letter-spacing: 0.04em; padding: 6px 8px;
+         border-bottom: 1px solid #e5e7eb; }
+    td { padding: 8px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    td.meal { font-weight: 600; color: #0f1530; width: 110px; white-space: nowrap; }
+    td.dish { color: #1f2937; }
+    td.kcal, td.macro { text-align: right; font-variant-numeric: tabular-nums;
+                        color: #4b5563; white-space: nowrap; font-size: 11.5px; }
+    td.kcal { font-weight: 700; color: #4f46e5; }
+    .notes { margin-top: 18px; padding: 12px 14px; background: #fef3c7;
+             border-left: 3px solid #f59e0b; border-radius: 6px; font-size: 12px; line-height: 1.5; }
+    .notes-lbl { font-weight: 700; color: #92400e; font-size: 11px;
+                 text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .ft { margin-top: 26px; padding-top: 12px; border-top: 1px solid #e5e7eb;
+          font-size: 10px; color: #9ca3af; text-align: center; line-height: 1.5; }
+    .empty { color: #6b7280; font-style: italic; padding: 14px; text-align: center; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="hd">
+    <div class="brand">
+      <div class="brand-mark">N</div>
+      <div class="brand-name">Nutri<span>Net</span></div>
+    </div>
+    <div class="hd-meta">
+      Imprimé le ${now}<br>
+      Cabinet Dr. Sarah Benali
+    </div>
+  </header>
+
+  <h1>${this.esc(p.nom)}</h1>
+  <div class="sub">${dates}</div>
+
+  ${patient ? `
+  <div class="patient-box">
+    <div class="patient-name">${patientName}</div>
+    ${patientMeta ? `<div class="patient-meta">${patientMeta}</div>` : ''}
+  </div>` : ''}
+
+  ${daysHtml}
+
+  ${p.notes ? `
+  <div class="notes">
+    <div class="notes-lbl">Notes du nutritionniste</div>
+    ${this.esc(p.notes)}
+  </div>` : ''}
+
+  <div class="ft">
+    Ce document est un plan alimentaire personnalisé établi par votre nutritionniste.<br>
+    Pour toute question, contactez votre praticien via la plateforme NutriNet.
+  </div>
+</body>
+</html>`;
+  }
+
+  private buildDayHtml(jour: string, repas: any): string {
+    const mealKeys = this.contenuMealKeys({ [jour]: repas }, jour);
+    if (mealKeys.length === 0) return '';
+    const rows = mealKeys.map(meal => {
+      const val = repas[meal];
+      const label = this.esc(this.mealDisplayLabels[meal] || meal);
+      if (val !== null && typeof val === 'object') {
+        const macros: string[] = [];
+        if (val.proteines) macros.push(`P ${this.esc(val.proteines)}g`);
+        if (val.glucides)  macros.push(`G ${this.esc(val.glucides)}g`);
+        if (val.lipides)   macros.push(`L ${this.esc(val.lipides)}g`);
+        return `<tr>
+          <td class="meal">${label}</td>
+          <td class="dish">${this.esc(val.repas || '—')}</td>
+          <td class="kcal">${val.calories ? this.esc(val.calories) + ' kcal' : ''}</td>
+          <td class="macro">${macros.join(' · ')}</td>
+        </tr>`;
+      }
+      return `<tr>
+        <td class="meal">${label}</td>
+        <td class="dish" colspan="3">${this.esc(val || '—')}</td>
+      </tr>`;
+    }).join('');
+    return `<div class="day">
+      <div class="day-name">${this.esc(jour)}</div>
+      <table>
+        <thead><tr><th>Repas</th><th>Plat</th><th style="text-align:right">Énergie</th><th style="text-align:right">Macros</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
   }
 
   openEditPlan(p: PatientMealPlan) {
@@ -261,127 +387,4 @@ export class AdminPlansComponent implements OnInit, OnDestroy {
   }
 
   isMealObject(v: any): boolean { return v !== null && typeof v === 'object'; }
-
-  // ── Templates ──────────────────────────────────────────────────
-
-  private _emptyForm() {
-    const contenu: any = {};
-    for (const j of JOURS) { contenu[j] = {}; for (const m of MEALS) contenu[j][m] = ''; }
-    return { nom: '', objectif: 'equilibre', description: '', kcal_total: 0, contenu };
-  }
-
-  get filteredTemplates(): MealPlanTemplate[] {
-    const q = this.templateQuery.trim().toLowerCase();
-    if (!q) return this.templates;
-    return this.templates.filter(t =>
-      `${t.nom} ${t.objectif ?? ''} ${t.description ?? ''}`.toLowerCase().includes(q)
-    );
-  }
-
-  loadTemplates() {
-    this.loading = true;
-    this.admin.listTemplates().subscribe({
-      next: (rows) => { this.templates = rows; this.loading = false; },
-      error: (err) => { this.error = err.error?.error ?? 'Erreur'; this.loading = false; }
-    });
-  }
-
-  openCreate() {
-    this.editing = null;
-    this.form = this._emptyForm();
-    this.resetTplPatient();
-    this.modalOpen = true;
-  }
-
-  openEdit(t: MealPlanTemplate) {
-    this.editing = t;
-    const contenu: any = this._emptyForm().contenu;
-    for (const j of JOURS) for (const m of MEALS) contenu[j][m] = t.contenu?.[j]?.[m] || '';
-    this.form = { nom: t.nom, objectif: t.objectif || 'equilibre', description: t.description || '', kcal_total: t.kcal_total || 0, contenu };
-    this.resetTplPatient();
-    this.modalOpen = true;
-  }
-
-  close() { this.modalOpen = false; }
-
-  // ── Sélecteur de patient (modal template) ──────────────────────
-  private resetTplPatient() {
-    this.tplPatientQuery = '';
-    this.tplSelectedPatient = null;
-    this.tplPatientDropdownOpen = false;
-  }
-
-  get filteredTplPatients(): PatientRow[] {
-    const q = this.tplPatientQuery.trim().toLowerCase();
-    if (!q) return this.patients;
-    return this.patients.filter(p => {
-      const u = p.user;
-      return `${u?.prenom ?? ''} ${u?.nom ?? ''} ${u?.email ?? ''} ${u?.telephone ?? ''}`.toLowerCase().includes(q);
-    });
-  }
-
-  onTplPatientInput() {
-    this.tplPatientDropdownOpen = true;
-    if (this.tplSelectedPatient && this.tplPatientQuery !== this.patientLabel(this.tplSelectedPatient)) {
-      this.tplSelectedPatient = null;
-    }
-  }
-
-  selectTplPatient(p: PatientRow) {
-    this.tplSelectedPatient = p;
-    this.tplPatientQuery = this.patientLabel(p);
-    this.tplPatientDropdownOpen = false;
-  }
-
-  clearTplSearch() {
-    this.tplPatientQuery = '';
-    this.tplSelectedPatient = null;
-    this.tplPatientDropdownOpen = false;
-  }
-
-  closeTplDropdown() { setTimeout(() => { this.tplPatientDropdownOpen = false; }, 150); }
-
-  save() {
-    if (this.editing) {
-      this.admin.updateTemplate(this.editing.id, this.form).subscribe({
-        next: () => { this.close(); this.loadTemplates(); this.ui.success('Template mis à jour.'); },
-        error: (err) => this.ui.error(err.error?.error ?? 'Erreur')
-      });
-      return;
-    }
-
-    const patient = this.tplSelectedPatient;
-    this.admin.createTemplate(this.form).subscribe({
-      next: (created) => {
-        if (patient) {
-          this.admin.assignPlan(patient.id_patient, { id_template: created.id, nom: this.form.nom }).subscribe({
-            next: () => {
-              this.close(); this.loadTemplates();
-              this.ui.success(`Template créé et assigné à ${this.patientLabel(patient)}.`);
-            },
-            error: (err) => {
-              this.close(); this.loadTemplates();
-              this.ui.error(err.error?.error ?? 'Template créé, mais erreur lors de l’assignation au patient.');
-            }
-          });
-        } else {
-          this.close(); this.loadTemplates();
-          this.ui.success('Template créé.');
-        }
-      },
-      error: (err) => this.ui.error(err.error?.error ?? 'Erreur')
-    });
-  }
-
-  remove(t: MealPlanTemplate) {
-    this.ui.confirm({
-      title: 'Supprimer le modèle',
-      message: `Supprimer « ${t.nom} » ?`,
-      confirmText: 'Supprimer',
-      danger: true,
-    }).then(ok => {
-      if (!ok) return;
-      this.admin.deleteTemplate(t.id).subscribe(() => this.loadTemplates());
-    });
-  }
 }

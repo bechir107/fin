@@ -1,4 +1,4 @@
-@startuml NutriCare - Diagramme de cas d'utilisation
+@startuml NutriNet - Diagramme de cas d'utilisation
 !pragma layout smetana
 left to right direction
 skinparam packageStyle rectangle
@@ -17,7 +17,7 @@ actor "Service Email"   as Email
 ' Héritage : un patient/nutritionniste est aussi un utilisateur connecté
 Patient --|> Visiteur
 
-rectangle "NutriCare" {
+rectangle "NutriNet" {
 
   ' ---------- Authentification ----------
   package "Authentification" {
@@ -56,8 +56,8 @@ rectangle "NutriCare" {
     usecase "Gérer les rendez-vous"          as UC_MgRdv
     usecase "Gérer les consultations"        as UC_MgConsult
     usecase "Gérer les disponibilités"       as UC_MgDispo
-    usecase "Gérer les modèles de plans"     as UC_MgTemplates
     usecase "Assigner un plan à un patient"  as UC_Assign
+    usecase "Modifier / imprimer un plan"    as UC_MgPlan
     usecase "Générer un plan par IA"         as UC_GenAI
     usecase "Modérer les avis"               as UC_ModAvis
   }
@@ -95,15 +95,15 @@ Nutri --> UC_MgPatients
 Nutri --> UC_MgRdv
 Nutri --> UC_MgConsult
 Nutri --> UC_MgDispo
-Nutri --> UC_MgTemplates
 Nutri --> UC_Assign
+Nutri --> UC_MgPlan
 Nutri --> UC_GenAI
 Nutri --> UC_ModAvis
 
 ' --- include / extend ---
 UC_Book   ..> UC_Slots      : <<include>>
 UC_MgPatients ..> UC_Archive : <<extend>>
-UC_Assign ..> UC_MgTemplates : <<include>>
+UC_GenAI  ..> UC_Assign      : <<include>>
 
 ' --- Systèmes externes ---
 UC_OAuth    --> Google

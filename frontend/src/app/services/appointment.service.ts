@@ -2,8 +2,9 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
+import { environment } from '../../environments/environment';
 
-const API = 'http://localhost:5000/api/appointments';
+const API = `${environment.apiUrl}/appointments`;
 
 export interface Slot {
   time: string;
@@ -25,7 +26,6 @@ export interface PatientPlan {
   date_fin: string | null;
   contenu: Record<string, Record<string, any>>;
   notes: string | null;
-  template_nom: string | null;
   created_at: string | null;
 }
 

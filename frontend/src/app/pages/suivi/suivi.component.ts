@@ -20,6 +20,7 @@ interface Status { label: string; cls: string; }
 interface ConsultationRow {
   num: number;
   date: string;
+  id: number;
   poids: number | null;
   poidsVar: { txt: string; dir: 'down' | 'up' | 'flat' };
   imc: number | null;
@@ -29,6 +30,9 @@ interface ConsultationRow {
   tension: string | null;
   diagnostic: string | null;
   remarque: string | null;
+  has_fichier: boolean;
+  fichier_nom: string | null;
+  downloading?: boolean;
 }
 
 interface Zone { from: number; to: number; color: string; }
@@ -137,6 +141,7 @@ export class SuiviComponent implements OnInit, OnDestroy, AfterViewInit {
         return {
           num: i + 1,
           date: c.date,
+          id: c.id,
           poids: c.poids,
           poidsVar: this.variation(c.poids, prev?.poids ?? null),
           imc: c.imc,
@@ -146,6 +151,8 @@ export class SuiviComponent implements OnInit, OnDestroy, AfterViewInit {
           tension: c.tension,
           diagnostic: c.diagnostic,
           remarque: c.remarque,
+          has_fichier: c.has_fichier ?? false,
+          fichier_nom: c.fichier_nom ?? null,
         } as ConsultationRow;
       })
       .reverse();
@@ -172,6 +179,21 @@ export class SuiviComponent implements OnInit, OnDestroy, AfterViewInit {
     if (g < 1.10) return { label: 'Normale', cls: 'ok' };
     if (g < 1.26) return { label: 'Limite', cls: 'warn' };
     return { label: 'Élevée', cls: 'danger' };
+  }
+
+  downloadFichier(r: ConsultationRow) {
+    r.downloading = true;
+    this.svc.downloadFichier(r.id, r.fichier_nom!).subscribe({
+      next: (blob) => {
+        r.downloading = false;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = r.fichier_nom!;
+        document.body.appendChild(a); a.click();
+        document.body.removeChild(a); URL.revokeObjectURL(url);
+      },
+      error: () => { r.downloading = false; }
+    });
   }
 
   buildCharts() {

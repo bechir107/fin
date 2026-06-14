@@ -53,6 +53,10 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   patientName = '';
   patientInitials = '';
 
+  /** Prénom du nouvel inscrit pour l'alerte de bienvenue (null = masquée). */
+  welcomeName: string | null = null;
+  dismissWelcome() { this.welcomeName = null; }
+
   info: PatientInfo = {
     email: '', telephone: '', ddn: '', sexe: '',
     adresse: '', objectif: '', allergie: '', maladie_chronique: '', ddc: '',
@@ -84,6 +88,15 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnInit() {
     document.body.classList.add('has-shell');
+
+    // Alerte de bienvenue affichée une seule fois, juste après l'inscription
+    // (drapeau posé par la page d'inscription) — pas lors d'une connexion.
+    const welcome = sessionStorage.getItem('nutrinet_welcome');
+    if (welcome) {
+      sessionStorage.removeItem('nutrinet_welcome');
+      this.welcomeName = welcome;
+    }
+
     const user = this.auth.currentUser;
     if (user) {
       this.patientName     = `${user.prenom} ${user.nom}`;

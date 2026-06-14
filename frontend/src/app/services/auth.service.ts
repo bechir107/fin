@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 
-const API = 'http://localhost:5000/api/auth';
+const API = `${environment.apiUrl}/auth`;
 const TOKEN_KEY = 'nutrinet_token';
 const USER_KEY  = 'nutrinet_user';
 
@@ -90,6 +91,60 @@ export class AuthService {
 
   resetPassword(token: string, new_password: string): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${API}/reset-password`, { token, new_password });
+  }
+
+  /**
+   * Connexion Google via une fenêtre popup (au lieu d'une redirection pleine page).
+   * Ouvre `/auth/google` dans un popup ; le backend renvoie le token par postMessage.
+   * Émet l'utilisateur complet (après appel à /me), puis se termine.
+   */
+  loginWithGooglePopup(): Observable<AuthUser> {
+    return new Observable<AuthUser>(observer => {
+      const apiOrigin = new URL(environment.apiUrl).origin;
+      const w = 420, h = 540;   // popup mini
+      const left = window.screenX + (window.outerWidth - w) / 2;
+      const top  = window.screenY + (window.outerHeight - h) / 2;
+      const popup = window.open(
+        `${API}/google`, 'google-oauth',
+        `popup=yes,width=${w},height=${h},left=${left},top=${top}`
+      );
+      if (!popup) { observer.error(new Error('popup_blocked')); return; }
+
+      let settled = false;
+      const cleanup = () => {
+        settled = true;
+        window.removeEventListener('message', onMessage);
+        clearInterval(timer);
+      };
+
+      const onMessage = (event: MessageEvent) => {
+        if (event.origin !== apiOrigin) return;
+        const data = event.data;
+        if (!data || data.source !== 'google-oauth') return;
+        cleanup();
+        if (data.error || !data.token) {
+          observer.error(new Error(data.error || 'oauth_failed'));
+          return;
+        }
+        this.storeToken(data.token);
+        this.me().subscribe({
+          next: (user) => { observer.next(user); observer.complete(); },
+          error: (err)  => observer.error(err),
+        });
+      };
+
+      const timer = setInterval(() => {
+        if (popup.closed && !settled) {
+          clearInterval(timer);
+          // Délai de grâce : le message peut encore être en transit au moment où le popup se ferme.
+          setTimeout(() => {
+            if (!settled) { cleanup(); observer.error(new Error('popup_closed')); }
+          }, 500);
+        }
+      }, 500);
+
+      window.addEventListener('message', onMessage);
+    });
   }
 
   /** Temporarily stores a token (used after OAuth redirect before /me is called). */

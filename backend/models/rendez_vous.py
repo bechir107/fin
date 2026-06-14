@@ -10,6 +10,8 @@ class RendezVous(db.Model):
     date_rendez_vous  = db.Column(db.Date, nullable=False)
     heure             = db.Column(db.Time, nullable=False)
     statut            = db.Column(db.Enum('en_attente', 'confirme', 'annule'), default='en_attente')
+    # True quand l'email de rappel J-24h a deja ete envoye, pour eviter les doublons
+    rappel_envoye     = db.Column(db.Boolean, default=False, nullable=False)
 
     # Relationships — `patient.rendez_vous` + `rdv.patient`
     patient = db.relationship('Patient', backref='rendez_vous')

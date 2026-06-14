@@ -1,0 +1,43 @@
+@startuml NutriNet - Diagramme de séquence : Authentification (connexion)
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+actor "Utilisateur" as U
+participant "Page de connexion\n(LoginComponent)" as UI
+participant "Controller\n(auth_controller)" as Ctrl
+participant "Modèle\n(User)" as Model
+
+U -> UI : Accéder au formulaire de connexion
+activate UI
+
+loop Tant que la saisie est incorrecte
+  U -> UI : Saisir (email, mot de passe)
+  U -> UI : Cliquer sur "Login"
+  UI -> UI : Contrôle de saisie
+  UI --> U : Afficher l'erreur de saisie
+end
+
+UI -> Ctrl : Login (email, mot de passe)
+activate Ctrl
+
+Ctrl -> Model : Authentifier (email, mot de passe)
+activate Model
+Model -> Model : Rechercher l'utilisateur par e-mail
+Model -> Model : Vérifier le mot de passe (bcrypt)
+Model --> Ctrl : Données utilisateur
+deactivate Model
+
+alt Identifiants valides
+  Ctrl -> Ctrl : Générer le jeton JWT (id + rôle)
+  Ctrl --> UI : Jeton + rôle
+  UI --> U : Redirection selon le rôle
+else Identifiants invalides
+  Ctrl --> UI : Échec
+  UI --> U : "Email ou mot de passe incorrect"
+end
+
+deactivate Ctrl
+deactivate UI
+@enduml

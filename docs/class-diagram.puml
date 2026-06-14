@@ -1,4 +1,4 @@
-@startuml NutriCare - Diagramme de classes
+@startuml NutriNet - Diagramme de classes
 !pragma layout smetana
 skinparam classAttributeIconSize 0
 skinparam shadowing false
@@ -16,7 +16,6 @@ class User {
   email : string <<unique>>
   password : string
   telephone : string
-  status : {temporaire, actif}
   oauth_provider : string
   oauth_id : string
   archived_at : datetime
@@ -56,6 +55,7 @@ class RendezVous {
   date_rendez_vous : date
   heure : time
   statut : {en_attente, confirme, annule}
+  rappel_envoye : bool
   --
   +to_dict()
 }
@@ -84,6 +84,8 @@ class Consultation {
   tension_arterielle : string
   diagnostic : text
   remarque : text
+  fichier_stocke : string
+  fichier_nom : string
   --
   +to_dict()
 }
@@ -100,23 +102,9 @@ class Avis {
   +to_dict()
 }
 
-class MealPlanTemplate {
-  +id : int <<PK>>
-  --
-  nom : string
-  objectif : string
-  description : text
-  kcal_total : int
-  contenu : json
-  created_at : datetime
-  --
-  +to_dict()
-}
-
 class PatientMealPlan {
   +id : int <<PK>>
   id_patient : int <<FK>>
-  id_template : int <<FK>>
   --
   nom : string
   date_debut : date
@@ -148,16 +136,14 @@ User "1" -- "0..1" Patient        : compte >
 User "1" -- "0..1" Nutritionniste : compte >
 User "1" -- "0..*" Notification   : destinataire >
 
-Patient "1" -- "0..*" RendezVous       : prend >
+Patient "1" -- "0..*" RendezVous        : prend >
 Nutritionniste "1" -- "0..*" RendezVous : gère >
 
 Nutritionniste "1" -- "0..*" Disponibilite : définit >
 
-RendezVous "1" -- "0..*" Consultation : génère >
+RendezVous "1" -- "0..1" Consultation : génère >
 
 Patient "1" -- "0..*" Avis            : rédige >
 Patient "1" -- "0..*" PatientMealPlan : suit >
-
-MealPlanTemplate "1" -- "0..*" PatientMealPlan : modèle de >
 
 @enduml

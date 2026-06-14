@@ -1,7 +1,35 @@
+import socket
+import threading
 from flask import current_app
 from flask_mail import Mail, Message
 
 mail = Mail()
+
+# Delai max (secondes) pour joindre le serveur SMTP. Evite que l'envoi reste
+# bloque indefiniment si le reseau coupe le port 587 (Wi-Fi public/ecole, etc.).
+SMTP_TIMEOUT = 10
+
+
+def _send_async(app, msg):
+    """Envoie reellement l'e-mail dans un contexte d'application (thread).
+    Borne par un timeout pour ne jamais rester suspendu."""
+    with app.app_context():
+        old = socket.getdefaulttimeout()
+        socket.setdefaulttimeout(SMTP_TIMEOUT)
+        try:
+            mail.send(msg)
+            app.logger.info("E-mail envoye avec succes.")
+        except Exception as e:
+            app.logger.warning(f"Echec/timeout envoi e-mail (ignore): {e}")
+        finally:
+            socket.setdefaulttimeout(old)
+
+
+def _dispatch(msg):
+    """Lance l'envoi de l'e-mail en arriere-plan pour ne pas bloquer la requete HTTP.
+    L'utilisateur recoit une reponse immediate ; l'e-mail part juste apres."""
+    app = current_app._get_current_object()
+    threading.Thread(target=_send_async, args=(app, msg), daemon=True).start()
 
 
 def send_reset_email(to_email: str, reset_link: str) -> None:
@@ -38,7 +66,7 @@ def send_reset_email(to_email: str, reset_link: str) -> None:
       </div>
     </div>
     """
-    mail.send(msg)
+    _dispatch(msg)
 
 
 def send_welcome_email(to_email: str, prenom: str) -> None:
@@ -66,7 +94,7 @@ def send_welcome_email(to_email: str, prenom: str) -> None:
       </div>
     </div>
     """
-    mail.send(msg)
+    _dispatch(msg)
 
 
 def send_account_created_email(to_email: str, prenom: str, setup_link: str) -> None:
@@ -103,7 +131,7 @@ def send_account_created_email(to_email: str, prenom: str, setup_link: str) -> N
       </div>
     </div>
     """
-    mail.send(msg)
+    _dispatch(msg)
 
 
 def _rdv_email(to_email: str, subject: str, title: str, body_html: str) -> None:
@@ -121,7 +149,7 @@ def _rdv_email(to_email: str, subject: str, title: str, body_html: str) -> None:
       </div>
     </div>
     """
-    mail.send(msg)
+    _dispatch(msg)
 
 
 def send_rdv_confirme(to_email: str, prenom: str, date_str: str, heure_str: str) -> None:
@@ -159,6 +187,27 @@ def send_rdv_planifie(to_email: str, prenom: str, date_str: str, heure_str: str)
         </div>
         <p style="color:#64748b;margin:16px 0 0;font-size:.9rem">
           Retrouvez le détail dans votre espace patient. À très bientôt au cabinet.
+        </p>
+        """,
+    )
+
+
+def send_rdv_rappel(to_email: str, prenom: str, date_str: str, heure_str: str) -> None:
+    """Rappel automatique envoye 24h avant un rendez-vous confirme."""
+    _rdv_email(
+        to_email,
+        subject='Rappel : votre rendez-vous est demain · NutriNet',
+        title=f'Bonjour {prenom}, votre rendez-vous approche',
+        body_html=f"""
+        <p style="color:#64748b;margin:0 0 16px;font-size:.95rem">
+          Petit rappel : vous avez un rendez-vous avec votre nutritionniste <strong>demain</strong>.
+        </p>
+        <div style="background:#eef2ff;padding:14px 18px;border-radius:8px;margin:12px 0">
+          <div style="color:#4f46e5;font-weight:700;font-size:1rem">{date_str} · {heure_str}</div>
+          <div style="color:#64748b;font-size:.85rem;margin-top:4px">Cabinet Dr. Sarah Benali</div>
+        </div>
+        <p style="color:#64748b;margin:16px 0 0;font-size:.9rem">
+          En cas d'empechement, merci d'annuler ou de reporter votre rendez-vous depuis votre espace patient au plus tot.
         </p>
         """,
     )

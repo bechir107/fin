@@ -44,6 +44,10 @@ export class TopbarComponent implements OnInit, OnDestroy {
     private ui: UiService,
   ) {}
 
+  get isPatient(): boolean {
+    return this.auth.currentUser?.role === 'patient';
+  }
+
   ngOnInit() {
     const user = this.auth.currentUser;
     if (user) {

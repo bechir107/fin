@@ -100,7 +100,6 @@
               <div class="plan-hd">
                 <div>
                   <strong>{{ p.nom }}</strong>
-                  <span class="muted" *ngIf="p.template_nom"> · basé sur {{ p.template_nom }}</span>
                 </div>
                 <button class="btn-danger" (click)="deletePlan(p)">Supprimer</button>
               </div>
@@ -257,20 +256,12 @@
     <header class="modal-hd">
       <div>
         <h2>Assigner un plan alimentaire</h2>
-        <div class="muted">Choisissez un modèle ou créez un plan personnalisé.</div>
+        <div class="muted">Créez un plan personnalisé pour ce patient.</div>
       </div>
       <button class="modal-close" type="button" (click)="closeAssign()" aria-label="Fermer">×</button>
     </header>
 
     <form class="modal-body" (ngSubmit)="assign()" novalidate>
-      <div class="field">
-        <label class="lbl">Template (optionnel)</label>
-        <select class="input" name="id_template" [(ngModel)]="newPlan.id_template">
-          <option value="">— Plan entièrement personnalisé —</option>
-          <option *ngFor="let t of templates" [value]="t.id">{{ t.nom }} ({{ t.objectif }})</option>
-        </select>
-      </div>
-
       <div class="field">
         <label class="lbl">Nom du plan</label>
         <input class="input" name="nom" [(ngModel)]="newPlan.nom" placeholder="ex : Programme perte de poids" />

@@ -3,7 +3,9 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
 
-const API = 'http://localhost:5000/api/notifications';
+import { environment } from '../../environments/environment';
+
+const API = `${environment.apiUrl}/notifications`;
 
 export interface AppNotification {
   id: number;

@@ -6,8 +6,12 @@ de filtrer par `id_nutritionniste` mais on garde la coherence.
 
 from __future__ import annotations
 import json
+import os
+import uuid
 from datetime import datetime, date, time
+from werkzeug.utils import secure_filename
 from sqlalchemy import func, or_
+from flask import current_app
 from models import db
 from models.user import User
 from models.patient import Patient
@@ -15,9 +19,87 @@ from models.nutritionniste import Nutritionniste
 from models.rendez_vous import RendezVous
 from models.consultation import Consultation
 from models.disponibilite import Disponibilite
-from models.meal_plan import MealPlanTemplate, PatientMealPlan
+from models.meal_plan import PatientMealPlan
 from services import notification_service
 from services import email_service
+
+
+# ---------- Fichier attache a une consultation ----------
+
+ALLOWED_EXT   = {'pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'doc', 'docx', 'txt'}
+MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 Mo
+
+
+def _upload_dir() -> str:
+    base = os.path.join(current_app.root_path, 'uploads', 'consultations')
+    os.makedirs(base, exist_ok=True)
+    return base
+
+
+def upload_consultation_file(id_consultation: int, file_storage) -> dict:
+    """Attache un fichier a une consultation (remplace l'eventuel precedent)."""
+    c = Consultation.query.get(id_consultation)
+    if not c:
+        raise ValueError('Consultation introuvable')
+    if not file_storage or not file_storage.filename:
+        raise ValueError('Aucun fichier fourni')
+
+    safe_name = secure_filename(file_storage.filename) or 'fichier'
+    ext = safe_name.rsplit('.', 1)[-1].lower() if '.' in safe_name else ''
+    if ext not in ALLOWED_EXT:
+        raise ValueError(f"Format non autorise. Acceptes : {', '.join(sorted(ALLOWED_EXT))}")
+
+    file_storage.stream.seek(0, 2)
+    size = file_storage.stream.tell()
+    file_storage.stream.seek(0)
+    if size > MAX_FILE_SIZE:
+        raise ValueError(f'Fichier trop volumineux (max 10 Mo).')
+
+    # Supprimer l'ancien fichier physique si present
+    if c.fichier_stocke:
+        old = os.path.join(_upload_dir(), c.fichier_stocke)
+        if os.path.exists(old):
+            try:
+                os.remove(old)
+            except OSError:
+                pass
+
+    stored = f"{uuid.uuid4().hex}.{ext}"
+    file_storage.save(os.path.join(_upload_dir(), stored))
+
+    c.fichier_stocke = stored
+    c.fichier_nom    = safe_name
+    db.session.commit()
+    return c.to_dict()
+
+
+def get_consultation_file_path(id_consultation: int) -> tuple[str, str]:
+    """Renvoie (chemin_physique, nom_original). Leve ValueError si absent."""
+    c = Consultation.query.get(id_consultation)
+    if not c or not c.fichier_stocke:
+        raise ValueError('Aucun fichier attache a cette consultation')
+    path = os.path.join(_upload_dir(), c.fichier_stocke)
+    if not os.path.exists(path):
+        raise ValueError('Fichier introuvable sur le serveur')
+    return path, c.fichier_nom or 'document'
+
+
+def delete_consultation_file(id_consultation: int) -> dict:
+    """Supprime le fichier physique et efface les colonnes."""
+    c = Consultation.query.get(id_consultation)
+    if not c:
+        raise ValueError('Consultation introuvable')
+    if c.fichier_stocke:
+        path = os.path.join(_upload_dir(), c.fichier_stocke)
+        if os.path.exists(path):
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+    c.fichier_stocke = None
+    c.fichier_nom    = None
+    db.session.commit()
+    return c.to_dict()
 
 
 # ---------- helpers ----------
@@ -86,7 +168,6 @@ def get_stats():
             .filter(RendezVous.statut == 'confirme', RendezVous.date_rendez_vous >= today)
             .count(),
         'total_consultations': Consultation.query.count(),
-        'total_templates': MealPlanTemplate.query.count(),
         'active_plans': PatientMealPlan.query.count(),
     }
 
@@ -451,49 +532,6 @@ def delete_disponibilite(id_d: int) -> None:
     db.session.commit()
 
 
-# ---------- meal plan templates ----------
-
-def list_templates() -> list:
-    return [t.to_dict() for t in MealPlanTemplate.query.order_by(MealPlanTemplate.created_at.desc()).all()]
-
-
-def create_template(data: dict) -> dict:
-    if not data.get('nom'):
-        raise ValueError('Le nom est requis')
-
-    t = MealPlanTemplate(
-        nom=data['nom'],
-        objectif=data.get('objectif'),
-        description=data.get('description'),
-        kcal_total=data.get('kcal_total'),
-        contenu=json.dumps(data.get('contenu') or {}, ensure_ascii=False),
-    )
-    db.session.add(t)
-    db.session.commit()
-    return t.to_dict()
-
-
-def update_template(id_t: int, data: dict) -> dict:
-    t = MealPlanTemplate.query.get(id_t)
-    if not t:
-        raise ValueError('Template introuvable')
-    if 'nom' in data:         t.nom = data['nom']
-    if 'objectif' in data:    t.objectif = data['objectif']
-    if 'description' in data: t.description = data['description']
-    if 'kcal_total' in data:  t.kcal_total = data['kcal_total']
-    if 'contenu' in data:     t.contenu = json.dumps(data['contenu'] or {}, ensure_ascii=False)
-    db.session.commit()
-    return t.to_dict()
-
-
-def delete_template(id_t: int) -> None:
-    t = MealPlanTemplate.query.get(id_t)
-    if not t:
-        raise ValueError('Template introuvable')
-    db.session.delete(t)
-    db.session.commit()
-
-
 # ---------- plans patient ----------
 
 def list_patient_plans(id_patient: int) -> list:
@@ -509,23 +547,9 @@ def assign_plan(id_patient: int, data: dict) -> dict:
 
     contenu = data.get('contenu')
     nom     = data.get('nom')
-    template = None
-
-    if data.get('id_template'):
-        template = MealPlanTemplate.query.get(data['id_template'])
-        if not template:
-            raise ValueError('Template introuvable')
-        if not contenu:
-            try:
-                contenu = json.loads(template.contenu) if template.contenu else {}
-            except (ValueError, TypeError):
-                contenu = {}
-        if not nom:
-            nom = template.nom
 
     plan = PatientMealPlan(
         id_patient=id_patient,
-        id_template=template.id if template else None,
         nom=nom or 'Plan personnalise',
         date_debut=_parse_date(data.get('date_debut')),
         date_fin=_parse_date(data.get('date_fin')),

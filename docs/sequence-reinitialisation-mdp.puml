@@ -1,0 +1,51 @@
+@startuml NutriNet - Diagramme de séquence : Réinitialisation du mot de passe
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 20
+
+actor "Utilisateur" as U
+participant "Page Mot de passe\n(forgot / reset)" as UI
+participant "Controller\n(auth_controller)" as Ctrl
+participant "Modèle\n(User)" as Model
+participant "Service de messagerie" as Mail
+
+== Phase 1 : Demande du lien ==
+
+U -> UI : Cliquer sur "Mot de passe oublié" + saisir l'e-mail
+activate UI
+UI -> Ctrl : POST /api/auth/forgot-password {email}
+activate Ctrl
+Ctrl -> Model : Rechercher l'utilisateur par e-mail
+activate Model
+Model --> Ctrl : Résultat
+deactivate Model
+alt Utilisateur trouvé (avec mot de passe)
+  Ctrl -> Ctrl : Générer un jeton temporaire (valable 1 h)
+  Ctrl -> Mail : Envoyer l'e-mail avec le lien de réinitialisation
+end
+Ctrl --> UI : Message neutre "Si cet e-mail existe, un lien a été envoyé"
+deactivate Ctrl
+UI --> U : Afficher le message
+deactivate UI
+
+== Phase 2 : Réinitialisation ==
+
+U -> UI : Cliquer sur le lien reçu + saisir le nouveau mot de passe
+activate UI
+UI -> Ctrl : POST /api/auth/reset-password {token, new_password}
+activate Ctrl
+Ctrl -> Ctrl : Vérifier le jeton (validité + expiration)
+alt Jeton invalide ou expiré
+  Ctrl --> UI : Erreur "Lien expiré ou invalide"
+  UI --> U : Afficher l'erreur
+else Jeton valide
+  Ctrl -> Model : Hacher (bcrypt) et enregistrer le nouveau mot de passe
+  activate Model
+  Model --> Ctrl : Mot de passe mis à jour
+  deactivate Model
+  Ctrl --> UI : Succès
+  UI --> U : "Mot de passe réinitialisé avec succès"
+end
+deactivate Ctrl
+deactivate UI
+@enduml

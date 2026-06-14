@@ -14,8 +14,7 @@ import {
   AdminService,
   PatientRow,
   ConsultationRow,
-  PatientMealPlan,
-  MealPlanTemplate
+  PatientMealPlan
 } from '../../../services/admin.service';
 import { ageFromDdn } from '../../../utils/age';
 import { UiService } from '../../../services/ui.service';
@@ -38,7 +37,6 @@ export class AdminPatientDetailComponent implements OnInit, OnDestroy, AfterView
   patient: PatientRow | null = null;
   consultations: ConsultationRow[] = [];
   plans: PatientMealPlan[] = [];
-  templates: MealPlanTemplate[] = [];
 
   @ViewChild('poidsCanvas')    poidsRef?: ElementRef<HTMLCanvasElement>;
   @ViewChild('imcCanvas')      imcRef?: ElementRef<HTMLCanvasElement>;
@@ -49,7 +47,7 @@ export class AdminPatientDetailComponent implements OnInit, OnDestroy, AfterView
   private viewReady = false;
 
   assignModalOpen = false;
-  newPlan = { id_template: '', nom: '', date_debut: '', date_fin: '', notes: '' };
+  newPlan = { nom: '', date_debut: '', date_fin: '', notes: '' };
 
   aiModalOpen = false;
   aiForm = { cuisine: '', notes: '' };
@@ -120,7 +118,6 @@ export class AdminPatientDetailComponent implements OnInit, OnDestroy, AfterView
       if (this.viewReady) this.scheduleBuildCharts();
     });
     this.admin.listPatientPlans(this.id).subscribe(rows => this.plans = rows);
-    this.admin.listTemplates().subscribe(rows => this.templates = rows);
   }
 
   openEdit() {
@@ -156,11 +153,10 @@ export class AdminPatientDetailComponent implements OnInit, OnDestroy, AfterView
     });
   }
 
-  openAssign() { this.assignModalOpen = true; this.newPlan = { id_template: '', nom: '', date_debut: '', date_fin: '', notes: '' }; }
+  openAssign() { this.assignModalOpen = true; this.newPlan = { nom: '', date_debut: '', date_fin: '', notes: '' }; }
   closeAssign() { this.assignModalOpen = false; }
   assign() {
     const body: any = {
-      id_template: this.newPlan.id_template ? Number(this.newPlan.id_template) : null,
       nom: this.newPlan.nom || undefined,
       date_debut: this.newPlan.date_debut || undefined,
       date_fin: this.newPlan.date_fin || undefined,

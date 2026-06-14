@@ -8,8 +8,8 @@ Usage :
 Etapes :
   1. Cree la base `nutrition_db` si elle n'existe pas.
   2. Cree toutes les tables (user, patient, nutritionniste, rendez_vous,
-     disponibilite, consultation, notification, meal_plan_template,
-     patient_meal_plan) a partir des modeles definis dans models/.
+     disponibilite, consultation, notification, patient_meal_plan)
+     a partir des modeles definis dans models/.
 """
 
 import os
@@ -28,7 +28,7 @@ from models.rendez_vous import RendezVous
 from models.disponibilite import Disponibilite
 from models.consultation import Consultation
 from models.notification import Notification
-from models.meal_plan import MealPlanTemplate, PatientMealPlan
+from models.meal_plan import PatientMealPlan
 
 
 def ensure_database():

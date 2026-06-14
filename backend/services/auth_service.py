@@ -65,10 +65,12 @@ def register(nom: str, prenom: str, email: str, telephone: str, password: str,
 
 def login(email: str, password: str) -> dict:
     user = User.query.filter_by(email=email).first()
-    if not user or not user.password:
-        raise ValueError('Email ou mot de passe incorrect')
+    if not user:
+        raise ValueError("Aucun compte ne correspond à cette adresse e-mail")
+    if not user.password:
+        raise ValueError("Ce compte utilise la connexion Google. Veuillez vous connecter avec Google.")
     if not bcrypt.check_password_hash(user.password, password):
-        raise ValueError('Email ou mot de passe incorrect')
+        raise ValueError("Mot de passe incorrect")
 
     token = _make_token(user)
     return _user_response(user, token)

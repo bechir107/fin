@@ -144,10 +144,47 @@
         <textarea class="input" name="remarque" rows="2" [(ngModel)]="form.remarque" placeholder="Notes complémentaires…"></textarea>
       </div>
 
+      <!-- Fichier joint -->
+      <div class="field">
+        <label class="lbl">Fichier joint
+          <span class="lbl-sub">PDF, image, Word — max 10 Mo</span>
+        </label>
+
+        <!-- Fichier déjà en base (mode édition) -->
+        <div class="fichier-existant" *ngIf="editing?.fichier_nom && !pendingFile">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span class="fichier-nom">{{ editing!.fichier_nom }}</span>
+          <button type="button" class="btn-secondary btn-xs" (click)="downloadFichier(editing!)">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Télécharger
+          </button>
+          <button type="button" class="btn-xs btn-danger-xs" (click)="deleteFichier(editing!)">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            Supprimer
+          </button>
+        </div>
+
+        <!-- Fichier sélectionné (avant save) -->
+        <div class="fichier-existant pending" *ngIf="pendingFile">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="fichier-nom">{{ pendingFile.name }}</span>
+          <span class="fichier-size">{{ formatSize(pendingFile.size) }}</span>
+          <button type="button" class="btn-xs btn-danger-xs" (click)="pendingFile = null">Retirer</button>
+        </div>
+
+        <!-- Bouton choisir fichier -->
+        <label class="fichier-upload-btn" *ngIf="!pendingFile">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          {{ editing?.fichier_nom ? 'Remplacer le fichier' : 'Choisir un fichier' }}
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.doc,.docx,.txt"
+                 (change)="onFileSelected($event)" hidden />
+        </label>
+      </div>
+
       <div class="modal-foot">
-        <button class="btn-secondary" type="button" (click)="close()">Annuler</button>
-        <button class="btn-add" type="submit">
-          {{ editing ? 'Mettre à jour' : 'Enregistrer la consultation' }}
+        <button class="btn-secondary" type="button" (click)="close()" [disabled]="uploadingFile">Annuler</button>
+        <button class="btn-add" type="submit" [disabled]="uploadingFile">
+          {{ uploadingFile ? 'Upload en cours…' : (editing ? 'Mettre à jour' : 'Enregistrer') }}
         </button>
       </div>
     </form>

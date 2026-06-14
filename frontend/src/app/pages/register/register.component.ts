@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { UiService } from '../../services/ui.service';
 
 @Component({
   selector: 'app-register',
@@ -78,7 +79,7 @@ export class RegisterComponent {
     return list;
   })();
 
-  constructor(private router: Router, private auth: AuthService) {}
+  constructor(private router: Router, private auth: AuthService, private ui: UiService) {}
 
   togglePassword() { this.showPassword = !this.showPassword; }
   toggleConfirm()  { this.showConfirm  = !this.showConfirm; }
@@ -179,6 +180,9 @@ export class RegisterComponent {
     }).subscribe({
       next: () => {
         this.loading = false;
+        // Drapeau consommé une seule fois par le dashboard (message de bienvenue
+        // affiché après l'inscription, jamais à une simple connexion).
+        sessionStorage.setItem('nutrinet_welcome', this.firstName.trim());
         this.router.navigate(['/complete-profile']);
       },
       error: (err) => {
@@ -189,6 +193,24 @@ export class RegisterComponent {
   }
 
   loginWithGoogle() {
-    window.location.href = 'http://localhost:5000/api/auth/google';
+    this.error = '';
+    this.loading = true;
+    this.auth.loginWithGooglePopup().subscribe({
+      next: (user) => {
+        this.loading = false;
+        let dest = '/dashboard';
+        if (user.role === 'nutritionniste') {
+          dest = '/admin';
+        } else if (user.profile_complete === false) {
+          dest = '/complete-profile';
+        }
+        this.router.navigate([dest]);
+      },
+      error: (err) => {
+        this.loading = false;
+        if (err?.message === 'popup_closed') return; // l'utilisateur a fermé le popup
+        this.error = 'La connexion avec Google a échoué. Veuillez réessayer.';
+      }
+    });
   }
 }

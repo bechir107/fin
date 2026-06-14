@@ -1,0 +1,34 @@
+@startuml NutriNet - Diagramme de séquence : Chatbot nutritionnel
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 16
+
+actor "Patient" as U
+participant "Vue\n(widget chatbot)" as UI
+participant "Controller\n(chatbot_controller)" as Ctrl
+participant "Base de connaissances\n(ChromaDB)" as KB
+participant "Système IA\n(OpenAI)" as IA
+
+ref over U, IA : S'authentifier
+
+U -> UI : 1: Saisir une question (Prompt)
+activate UI
+UI -> Ctrl : 2: Requête au chatbot (message, historique)
+activate Ctrl
+
+Ctrl -> KB : 3: Rechercher des informations pertinentes
+activate KB
+KB --> Ctrl : 4: Contexte / connaissances
+deactivate KB
+
+Ctrl -> Ctrl : 5: Construire le prompt (prompt expert + contexte)
+Ctrl -> IA : 6: Demander une réponse
+activate IA
+IA --> Ctrl : 7: Retourner la réponse (JSON : réponse + suggestions)
+deactivate IA
+
+Ctrl --> UI : 8: Transmettre la réponse
+deactivate Ctrl
+UI --> U : 9: Afficher la réponse + suggestions
+deactivate UI
+@enduml

@@ -3,7 +3,9 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
 
-const API = 'http://localhost:5000/api/admin';
+import { environment } from '../../environments/environment';
+
+const API = `${environment.apiUrl}/admin`;
 
 export interface AdminStats {
   total_patients: number;
@@ -11,7 +13,6 @@ export interface AdminStats {
   rdv_pending: number;
   rdv_confirmed_upcoming: number;
   total_consultations: number;
-  total_templates: number;
   active_plans: number;
 }
 
@@ -70,6 +71,8 @@ export interface ConsultationRow {
   remarque: string | null;
   rdv_date: string | null;
   rdv_heure: string | null;
+  fichier_nom: string | null;
+  has_fichier: boolean;
   patient?: {
     id_patient: number;
     nom: string;
@@ -89,21 +92,9 @@ export interface DisponibiliteRow {
   statut: 'disponible' | 'indisponible';
 }
 
-export interface MealPlanTemplate {
-  id: number;
-  nom: string;
-  objectif: string | null;
-  description: string | null;
-  kcal_total: number | null;
-  contenu: Record<string, Record<string, any>>;
-  created_at: string | null;
-}
-
 export interface PatientMealPlan {
   id: number;
   id_patient: number;
-  id_template: number | null;
-  template_nom: string | null;
   nom: string;
   date_debut: string | null;
   date_fin: string | null;
@@ -188,6 +179,19 @@ export class AdminService {
     return this.http.patch<ConsultationRow>(`${API}/consultations/${id}`, body, { headers: this.headers });
   }
 
+  uploadConsultationFichier(id: number, file: File): Observable<ConsultationRow> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http.post<ConsultationRow>(`${API}/consultations/${id}/fichier`, form,
+      { headers: new HttpHeaders({ Authorization: `Bearer ${this.auth.token ?? ''}` }) });
+  }
+  deleteConsultationFichier(id: number): Observable<ConsultationRow> {
+    return this.http.delete<ConsultationRow>(`${API}/consultations/${id}/fichier`, { headers: this.headers });
+  }
+  downloadConsultationFichierAdmin(id: number, nom: string): Observable<Blob> {
+    return this.http.get(`${API}/consultations/${id}/fichier`, { headers: this.headers, responseType: 'blob' });
+  }
+
   // disponibilites
   listDisponibilites(): Observable<DisponibiliteRow[]> {
     return this.http.get<DisponibiliteRow[]>(`${API}/disponibilites`, { headers: this.headers });
@@ -200,20 +204,6 @@ export class AdminService {
   }
   deleteDisponibilite(id: number): Observable<{ success: boolean }> {
     return this.http.delete<{ success: boolean }>(`${API}/disponibilites/${id}`, { headers: this.headers });
-  }
-
-  // templates
-  listTemplates(): Observable<MealPlanTemplate[]> {
-    return this.http.get<MealPlanTemplate[]>(`${API}/templates`, { headers: this.headers });
-  }
-  createTemplate(body: Partial<MealPlanTemplate>): Observable<MealPlanTemplate> {
-    return this.http.post<MealPlanTemplate>(`${API}/templates`, body, { headers: this.headers });
-  }
-  updateTemplate(id: number, body: Partial<MealPlanTemplate>): Observable<MealPlanTemplate> {
-    return this.http.patch<MealPlanTemplate>(`${API}/templates/${id}`, body, { headers: this.headers });
-  }
-  deleteTemplate(id: number): Observable<{ success: boolean }> {
-    return this.http.delete<{ success: boolean }>(`${API}/templates/${id}`, { headers: this.headers });
   }
 
   // plans patient
